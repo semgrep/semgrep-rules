@@ -338,3 +338,16 @@ public class BenchmarkTest02221 extends HttpServlet {
     }
 }
 
+class EscapeHtml4 extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String param = request.getParameter("name");
+        java.io.PrintWriter out = response.getWriter();
+        // ok: no-direct-response-writer
+        out.write(org.apache.commons.lang3.StringEscapeUtils.escapeHtml4(param));
+        // ok: no-direct-response-writer
+        out.write(org.apache.commons.text.StringEscapeUtils.escapeHtml4(param));
+        // ruleid: no-direct-response-writer
+        out.write(param);
+    }
+}
