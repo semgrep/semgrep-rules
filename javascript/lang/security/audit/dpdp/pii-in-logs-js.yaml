@@ -1,0 +1,45 @@
+rules:
+  - id: pii-in-logs-js
+    message: >-
+      Personal data is passed to a log call. Logs are copied, shipped to
+      third parties and kept for years; writing identifiers into them works
+      against the S.8(5) duty of India's Digital Personal Data Protection Act,
+      2023 to protect personal data and Rule 6(1)(a) of the DPDP Rules, 2025,
+      which lists masking and obfuscation among security measures. Log an
+      opaque id, or mask the value before logging.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata:
+      category: security
+      subcategory: [audit]
+      cwe:
+        - "CWE-532: Insertion of Sensitive Information into Log File"
+      owasp:
+        - "A09:2021 - Security Logging and Monitoring Failures"
+        - "A09:2025 - Security Logging & Alerting Failures"
+      vulnerability_class:
+        - Mishandled Sensitive Information
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      technology: [javascript, typescript]
+      references:
+        - https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
+        - https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf
+        - https://cwe.mitre.org/data/definitions/532.html
+        - https://github.com/statecheck-security/dpdp-scan
+      dpdpa: ["S.8(5)", "Rule 6(1)(a)"]
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $X, ...)
+          - pattern: $LOGGER.$M(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|info|warn|warning|error|debug|trace|fatal|verbose|silly)$
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*(aadhaar|aadhar|adhaar|pan_?(no|num|number|card)|panNumber|panNo|passport|voter|epic|dob|date_?of_?birth|dateOfBirth|birth_?date|email|phone|mobile|mob_?no|mobileNo|msisdn|whatsapp|address|pincode|pinCode|ifsc|upi|vpa|gstin|account_?(no|num|number)|accountNumber|card_?(no|num|number)|cardNumber|cvv|salary|otp).*
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not: '"..."'

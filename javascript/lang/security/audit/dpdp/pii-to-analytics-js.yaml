@@ -1,0 +1,53 @@
+rules:
+  - id: pii-to-analytics-js
+    message: >-
+      Personal data is sent to an analytics or telemetry SDK. Under India's
+      Digital Personal Data Protection Act, 2023 the vendor is a Data
+      Processor (S.2(k)) acting for you (S.8(2)), and sharing identifiers with
+      it needs a purpose the Data Principal was told about (S.5, S.6). Send a
+      hashed or pseudonymous id instead.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata:
+      category: security
+      subcategory: [audit]
+      cwe:
+        - "CWE-359: Exposure of Private Personal Information to an Unauthorized Actor"
+      owasp:
+        - "A01:2021 - Broken Access Control"
+        - "A01:2025 - Broken Access Control"
+      vulnerability_class:
+        - Mishandled Sensitive Information
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: MEDIUM
+      technology: [javascript, typescript]
+      references:
+        - https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
+        - https://cwe.mitre.org/data/definitions/359.html
+        - https://github.com/statecheck-security/dpdp-scan
+      dpdpa: ["S.5", "S.6", "S.8(2)"]
+    patterns:
+      - pattern-either:
+          # SDK object methods: the receiver must be a known analytics SDK.
+          - patterns:
+              - pattern-either:
+                  - pattern: $SDK.track(..., $X, ...)
+                  - pattern: $SDK.identify(..., $X, ...)
+                  - pattern: $SDK.capture(..., $X, ...)
+                  - pattern: $SDK.alias(..., $X, ...)
+                  - pattern: $SDK.people.set(..., $X, ...)
+                  - pattern: $SDK.setUser(..., $X, ...)
+                  - pattern: $SDK.setUserProperties(..., $X, ...)
+                  - pattern: $SDK.logEvent(..., $X, ...)
+              - metavariable-regex:
+                  metavariable: $SDK
+                  regex: (?i)^(analytics|segment|mixpanel|posthog|amplitude|ga|ReactGA|gtag|firebase|Sentry|rudderanalytics|rudderstack|clevertap|moengage|webengage|heap|hotjar|braze|appsflyer|tracker|telemetry|window\.analytics|window\.mixpanel|window\.posthog)$
+          # Global tag functions and the GTM data layer.
+          - pattern: gtag(..., $X, ...)
+          - pattern: fbq(..., $X, ...)
+          - pattern: dataLayer.push(..., $X, ...)
+          - pattern: window.dataLayer.push(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*(aadhaar|aadhar|adhaar|pan_?(no|num|number|card)|panNumber|panNo|passport|voter|epic|dob|date_?of_?birth|dateOfBirth|birth_?date|email|phone|mobile|mob_?no|mobileNo|msisdn|whatsapp|address|pincode|pinCode|ifsc|upi|vpa|gstin|account_?(no|num|number)|accountNumber|card_?(no|num|number)|cardNumber|cvv|salary).*
