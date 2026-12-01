@@ -15,23 +15,35 @@ rules:
     - java
     references:
     - https://owasp.org/Top10/A02_2021-Cryptographic_Failures
+    - https://docs.oracle.com/en/java/javase/21/security/java-cryptography-architecture-jca-reference-guide.html
     subcategory:
     - vuln
     likelihood: MEDIUM
     impact: MEDIUM
     confidence: HIGH
   message: >-
-    Cipher in ECB mode is detected. ECB mode produces the same output for the same
-    input each time
-    which allows an attacker to intercept and replay the data. Further, ECB mode does
-    not provide
-    any integrity checking. See https://find-sec-bugs.github.io/bugs.htm#CIPHER_INTEGRITY.
+    This transformation requests ECB mode or can default to it with providers such
+    as SunJCE. Under the same key, identical plaintext blocks produce identical
+    ciphertext blocks and reveal patterns. Use an authenticated mode such as
+    AES/GCM/NoPadding with a unique nonce for each encryption under the same key.
   severity: WARNING
   languages:
   - java
-  patterns:
-  - pattern: |
-      Cipher $VAR = $CIPHER.getInstance($MODE);
-  - metavariable-regex:
-      metavariable: $MODE
-      regex: .*ECB.*
+  pattern-either:
+  - patterns:
+    - pattern: |
+        Cipher $VAR = $CIPHER.getInstance("$TRANSFORMATION");
+    - metavariable-regex:
+        metavariable: $TRANSFORMATION
+        # RSA and ElGamal accept ECB as a placeholder for public-key encryption.
+        regex: (?i)^\s*(?!(?:RSA|ElGamal)\s*/)[^/\s]+\s*/\s*ECB\s*/\s*[^/\s]+\s*$
+  - patterns:
+    - pattern-either:
+      - pattern: |
+          javax.crypto.Cipher $VAR = javax.crypto.Cipher.getInstance("$ALGORITHM");
+      - pattern: |
+          javax.crypto.Cipher $VAR = (javax.crypto.Cipher $CIPHER).getInstance("$ALGORITHM");
+    - metavariable-regex:
+        metavariable: $ALGORITHM
+        # SunJCE defaults these block ciphers to ECB when no mode is specified.
+        regex: (?i)^\s*(?:AES|Blowfish|DES|DESede|TripleDES|RC2)\s*$
