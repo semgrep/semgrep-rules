@@ -1,8 +1,9 @@
 rules:
 - id: insufficient-rsa-key-size
   message: >-
-    The RSA key size $SIZE is insufficent by NIST standards. It is recommended to use a key length of
-    2048 or higher.
+    The RSA key size $SIZE is insufficient. RSA keys should be at least 3072 bits; 2048-bit keys are only acceptable for legacy
+    support. Plan a migration to post-quantum algorithms such as ML-KEM (key establishment)
+    or ML-DSA (signatures).
   languages: [ruby]
   severity: WARNING
   metadata:
@@ -48,4 +49,4 @@ rules:
             - pattern: OpenSSL::PKey::RSA.generate($ASSIGN, ...)
   - metavariable-comparison:
       metavariable: $SIZE
-      comparison: $SIZE < 2048
+      comparison: $SIZE < 3072
