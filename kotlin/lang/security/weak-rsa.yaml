@@ -1,6 +1,10 @@
 rules:
 - id: use-of-weak-rsa-key
-  message: RSA keys should be at least 2048 bits based on NIST recommendation.
+  message: >-
+    RSA keys should be at least 3072 bits. The NSA advisory "Immediate Actions to Push
+    Toward Post-Quantum" (December 2026) and CNSA 1.0 require a minimum 3072-bit modulus
+    for RSA key establishment and signatures; 2048-bit keys are only acceptable for legacy
+    support. Plan a migration to ML-KEM (key establishment) or ML-DSA (signatures).
   languages: [kt]
   severity: WARNING
   metadata:
@@ -17,6 +21,7 @@ rules:
       control_url: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x14-V6-Cryptography.md#v62-algorithms
       version: '4'
     references:
+    - https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
     - https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html#algorithms
     category: security
     technology:
@@ -34,4 +39,4 @@ rules:
         $KEY.initialize($BITS)
   - metavariable-comparison:
       metavariable: $BITS
-      comparison: $BITS < 2048
+      comparison: $BITS < 3072

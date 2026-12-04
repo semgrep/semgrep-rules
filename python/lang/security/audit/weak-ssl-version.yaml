@@ -3,7 +3,12 @@ rules:
   message: >-
     An insecure SSL version was detected. TLS versions 1.0, 1.1, and all SSL versions
     are considered weak encryption and are deprecated.
-    Use 'ssl.PROTOCOL_TLSv1_2' or higher.
+    Use 'ssl.PROTOCOL_TLS_CLIENT' or 'ssl.PROTOCOL_TLS_SERVER' and set
+    'context.minimum_version = ssl.TLSVersion.TLSv1_3' where possible
+    (TLSv1_2 only where TLS 1.3 is not possible). Avoid 'ssl.PROTOCOL_TLSv1_2':
+    it is deprecated and pins the connection to TLS 1.2, which rules out
+    post-quantum hybrid key exchange. The NSA advisory "Immediate Actions to Push
+    Toward Post-Quantum" (December 2026) directs TLS services to move to TLS 1.3.
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'
@@ -20,7 +25,8 @@ rules:
     references:
     - https://tools.ietf.org/html/rfc7568
     - https://tools.ietf.org/id/draft-ietf-tls-oldversions-deprecate-02.html
-    - https://docs.python.org/3/library/ssl.html#ssl.PROTOCOL_TLSv1_2
+    - https://docs.python.org/3/library/ssl.html#ssl.SSLContext.minimum_version
+    - https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
     category: security
     technology:
     - python

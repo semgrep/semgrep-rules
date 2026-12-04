@@ -1,8 +1,10 @@
 rules:
 - id: insufficient-rsa-key-size
   message: >-
-    The RSA key size $SIZE is insufficent by NIST standards. It is recommended to use a key length of
-    2048 or higher.
+    The RSA key size $SIZE is insufficient. RSA keys should be at least 3072 bits. The NSA advisory "Immediate Actions to Push
+    Toward Post-Quantum" (December 2026) and CNSA 1.0 require a minimum 3072-bit modulus
+    for RSA key establishment and signatures; 2048-bit keys are only acceptable for legacy
+    support. Plan a migration to ML-KEM (key establishment) or ML-DSA (signatures).
   languages: [ruby]
   severity: WARNING
   metadata:
@@ -10,6 +12,7 @@ rules:
     - ruby
     category: security
     references:
+    - https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
     - https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57Pt3r1.pdf
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'
@@ -48,4 +51,4 @@ rules:
             - pattern: OpenSSL::PKey::RSA.generate($ASSIGN, ...)
   - metavariable-comparison:
       metavariable: $SIZE
-      comparison: $SIZE < 2048
+      comparison: $SIZE < 3072
