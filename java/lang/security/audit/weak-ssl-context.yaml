@@ -24,10 +24,8 @@ rules:
     An insecure SSL context was detected. TLS versions 1.0, 1.1, and all SSL versions
     are considered weak encryption and are deprecated.
     Use SSLContext.getInstance("TLSv1.3"). TLS 1.3 is required for post-quantum
-    hybrid key exchange, and the NSA advisory "Immediate Actions to Push Toward
-    Post-Quantum" (December 2026) directs TLS services to move to TLS 1.3. Note that
-    a "TLSv1.2" context disables TLS 1.3 on the client side; use it only where
-    TLS 1.3 is not possible.
+    hybrid key exchange. Note that a "TLSv1.2" context disables TLS 1.3 on the client
+    side; use it only where TLS 1.3 is not possible.
   severity: WARNING
   languages: [java]
   patterns:

@@ -4,12 +4,9 @@ rules:
   # was removed from FIPS 186-5. There is no drop-in replacement, so no autofix.
   pattern: cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key(...)
   message: >-
-    Detected generation of a DSA key. DSA is not secure at any key size: the
-    NSA advisory "Immediate Actions to Push Toward Post-Quantum" (December 2026)
-    lists DSA among the algorithms to replace, and NIST removed DSA from
-    FIPS 186-5. Use ML-DSA for signatures. If a classical algorithm is required
-    as an interim measure, use ECDSA with P-384 or RSA with a key size of 3072
-    or higher.
+    Detected generation of a DSA key. DSA is deprecated and should not be used at any
+    key size. Use ML-DSA for signatures. If a classical algorithm is required as an
+    interim measure, use ECDSA with P-384 or RSA with a key size of 3072 or higher.
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'

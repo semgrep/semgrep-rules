@@ -11,10 +11,9 @@ rules:
   - focus-metavariable: $SIZE
   fix: '3072'
   message: >-
-    RSA keys should be at least 3072 bits. The NSA advisory "Immediate Actions to Push
-    Toward Post-Quantum" (December 2026) and CNSA 1.0 require a minimum 3072-bit modulus
-    for RSA key establishment and signatures; 2048-bit keys are only acceptable for legacy
-    support. Plan a migration to ML-KEM (key establishment) or ML-DSA (signatures).
+    RSA keys should be at least 3072 bits; 2048-bit keys are only acceptable for legacy
+    support. Plan a migration to post-quantum algorithms such as ML-KEM (key establishment)
+    or ML-DSA (signatures).
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'

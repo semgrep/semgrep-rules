@@ -11,11 +11,10 @@ rules:
     - focus-metavariable: $SIZE
   fix: SECP384R1
   message: >-
-    Detected use of the elliptic curve '$SIZE'. The NSA advisory "Immediate
-    Actions to Push Toward Post-Quantum" (December 2026) flags elliptic curves
-    other than P-384 or P-521 for ECDH or ECDSA, including P-256. Use
-    'ec.SECP384R1()' or 'ec.SECP521R1()' as an interim measure, and plan a
-    migration to ML-KEM (key establishment) or ML-DSA (signatures).
+    Detected use of the elliptic curve '$SIZE'. Only P-384 and P-521 are considered
+    sufficient; other curves, including P-256, should not be used. Use 'ec.SECP384R1()'
+    or 'ec.SECP521R1()' as an interim measure, and plan a migration to post-quantum
+    algorithms such as ML-KEM (key establishment) or ML-DSA (signatures).
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'
