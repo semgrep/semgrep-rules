@@ -23,3 +23,20 @@ $output = system($user_input, $retval);
 
 // ruleid: exec-use
 pcntl_exec($path);
+
+
+// ruleid: exec-use
+exec($cmd);
+
+// ruleid: exec-use
+\exec($cmd);
+
+// ok: exec-use
+executeTask($job);
+
+// ok: exec-use
+ExecuteTask($job);
+
+// ok: exec-use
+execHelper($job);
+
