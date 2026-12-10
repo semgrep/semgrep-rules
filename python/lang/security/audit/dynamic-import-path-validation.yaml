@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.dynamic-import-path-validation
+  message: Validate module names resolved from request data against an allowlist before
+    loading them.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
