@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.dynamic-import-check
+  message: Avoid importing modules whose name is derived from untrusted input; validate
+    the module path before loading.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
