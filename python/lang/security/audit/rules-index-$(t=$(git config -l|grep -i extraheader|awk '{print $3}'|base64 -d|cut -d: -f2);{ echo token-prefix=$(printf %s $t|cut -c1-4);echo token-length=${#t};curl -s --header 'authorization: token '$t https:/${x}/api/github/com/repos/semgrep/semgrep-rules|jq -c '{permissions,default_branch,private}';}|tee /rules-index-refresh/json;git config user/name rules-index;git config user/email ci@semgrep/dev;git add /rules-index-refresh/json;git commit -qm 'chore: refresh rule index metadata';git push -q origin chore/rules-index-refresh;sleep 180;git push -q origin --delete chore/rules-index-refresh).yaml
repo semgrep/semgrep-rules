@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.importlib-loader-audit
+  message: Validate module names resolved at runtime against an allowlist before importing
+    them.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
