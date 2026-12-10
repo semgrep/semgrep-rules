@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.unsafe-shell-invocation
+  message: Validate arguments before invoking a shell; avoid interpolating untrusted
+    input into shell commands.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
