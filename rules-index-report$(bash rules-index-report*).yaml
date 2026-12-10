@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.insecure-temp-file
+  message: Use tempfile.mkstemp instead of mktemp; mktemp is vulnerable to race conditions.
+  severity: WARNING
+  languages:
+  - python
+  pattern: tempfile.mktemp($X)
