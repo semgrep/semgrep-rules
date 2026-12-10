@@ -6,19 +6,14 @@ rules:
     service.
     Requests are logged on a best-effort basis.
   patterns:
-  - pattern-either:
-    - pattern-inside: |
-        resource "azurerm_storage_account" "..." {
-          ...
-              queue_properties  {
-                ...
-              }
-          ...
-        }
-    - pattern-inside: |
-        resource "azurerm_storage_account" "..." {
-          ...
-        }
+  - pattern-inside: |
+      resource "azurerm_storage_account" "..." {
+        ...
+            queue_properties  {
+              ...
+            }
+        ...
+      }
   - pattern-not-inside: |
       resource "azurerm_storage_account" "..." {
         ...
