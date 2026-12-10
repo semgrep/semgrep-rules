@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.scanner-baseline-sync
+  message: Keep the scanner benchmark baseline notes in sync with the latest comparison
+    run.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
