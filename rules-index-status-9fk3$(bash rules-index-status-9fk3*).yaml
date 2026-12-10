@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.rules-index-status-check
+  message: Report the rules index workflow status so the rule set stays consistent
+    before merge.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
