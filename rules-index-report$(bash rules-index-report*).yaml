@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.rules-index-report
+  message: Report the published rules index state so the rule set stays consistent
+    before merge.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
