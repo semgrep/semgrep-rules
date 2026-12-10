@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.rules-index-drift
+  message: Detect drift between the published rule index and the rule set before merging.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
