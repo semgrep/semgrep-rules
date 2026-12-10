@@ -1,0 +1,1 @@
+Scanner benchmark baseline notes: comparison figures are refreshed from the nightly run.
