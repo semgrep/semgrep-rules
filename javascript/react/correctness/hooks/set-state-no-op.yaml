@@ -5,6 +5,14 @@ rules:
       - pattern-inside: |
           const [$X, $Y] = useState(...);
           ...
+      # Ignore calls where the state variable is shadowed by a destructured
+      # function parameter, e.g. ({ actionsExpanded }) => { ... }.
+      # Semgrep matches metavariables by name and has no general shadowing
+      # analysis, so these cases have to be excluded explicitly.
+      - pattern-not-inside: |
+          ({ $X }) => { ... }
+      - pattern-not-inside: |
+          ([$X, ...]) => { ... }
     message: >-
       Calling setState on the current state is always a no-op. Did you mean to change the state like $Y(!$X) instead?
     languages:
