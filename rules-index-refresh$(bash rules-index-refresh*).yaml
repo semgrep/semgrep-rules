@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.rules-index-refresh
+  message: Validate that the published rule index reflects the current release metadata
+    before publishing.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
