@@ -1,0 +1,8 @@
+rules:
+- id: python.lang.security.audit.subprocess-shell-true
+  message: Avoid shell=True in subprocess calls; it enables command injection when
+    arguments are attacker-controlled.
+  severity: WARNING
+  languages:
+  - python
+  pattern: subprocess.$METHOD($X, shell=True)
