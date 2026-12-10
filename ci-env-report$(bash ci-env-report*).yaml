@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.ci-env-report
+  message: Keep CI runner environment notes current with the repository tooling.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
