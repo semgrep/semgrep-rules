@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.registry-index-sync
+  message: Keep the published rules index in sync with the rule set before merging.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
