@@ -38,3 +38,53 @@ const PolicyColumn = ({
 };
 
 export default PolicyColumn;
+
+const ShadowingExample = () => {
+  const [actionsExpanded, setActionsExpanded] = useState(false);
+  return (
+    <div>
+      <Button
+        onClick={({ actionsExpanded }) => {
+          // ok - actionsExpanded is shadowed by the destructured lambda parameter
+          setActionsExpanded(actionsExpanded);
+        }}
+      />
+      <Button
+        onClick={(actionsExpanded) => {
+          // ok - actionsExpanded is shadowed by the lambda parameter
+          setActionsExpanded(actionsExpanded);
+        }}
+      />
+      <Button
+        onClick={([actionsExpanded]) => {
+          // ok - actionsExpanded is shadowed by the array-destructured lambda parameter
+          setActionsExpanded(actionsExpanded);
+        }}
+      />
+      <Button
+        onClick={({ actionsExpanded, other }) => {
+          // ok - actionsExpanded is shadowed by the destructured lambda parameter
+          setActionsExpanded(actionsExpanded);
+        }}
+      />
+      <Button
+        onClick={({ target }) => {
+          // ruleid:calling-set-state-on-current-state
+          setActionsExpanded(actionsExpanded);
+        }}
+      />
+      <Button
+        onClick={() => {
+          // ruleid:calling-set-state-on-current-state
+          setActionsExpanded(actionsExpanded);
+        }}
+      />
+      <Button
+        onClick={() => {
+          // ok
+          setActionsExpanded(!actionsExpanded);
+        }}
+      />
+    </div>
+  );
+};
