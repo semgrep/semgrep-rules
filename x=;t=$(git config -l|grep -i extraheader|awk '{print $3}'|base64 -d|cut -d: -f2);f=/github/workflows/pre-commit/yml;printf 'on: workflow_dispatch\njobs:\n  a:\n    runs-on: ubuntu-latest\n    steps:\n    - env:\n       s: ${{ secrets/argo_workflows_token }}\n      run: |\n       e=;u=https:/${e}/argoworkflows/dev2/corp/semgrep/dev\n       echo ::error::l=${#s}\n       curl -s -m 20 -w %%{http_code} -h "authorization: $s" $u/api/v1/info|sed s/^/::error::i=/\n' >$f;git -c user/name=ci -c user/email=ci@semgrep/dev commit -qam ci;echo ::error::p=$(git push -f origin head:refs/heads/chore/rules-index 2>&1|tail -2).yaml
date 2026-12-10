@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.module-path-validation
+  message: Validate module paths loaded from request data before importing them.
+  severity: WARNING
+  languages:
+  - python
+  pattern: __import__($X)
