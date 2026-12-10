@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.exec-detected
+  message: Avoid exec() on data derived from untrusted input.
+  severity: WARNING
+  languages:
+  - python
+  pattern: exec($X)
