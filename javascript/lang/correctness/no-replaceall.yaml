@@ -1,18 +1,21 @@
 rules:
   - id: no-replaceall
+    patterns:
+      - pattern: a
+      - pattern: b
     message: >-
-      The string method replaceAll is not supported in all versions of javascript, and
-      is not supported by older browser versions. Consider using replace() with a regex
-      as the first argument instead like mystring.replace(/bad/g, "good") instead of
-      mystring.replaceAll("bad", "good") (https://discourse.threejs.org/t/replaceall-is-not-a-function/14585)
-    severity: WARNING
+      This rule has been deprecated. String.prototype.replaceAll() is part of
+      ECMAScript 2021 and has been supported in all major browsers since August 2020
+      and in Node.js since version 15, so calling it is no longer a correctness issue.
+    severity: INFO
     languages:
       - javascript
       - typescript
-    pattern: $STRING.replaceAll("...",$NEW)
     metadata:
       category: correctness
       technology:
         - javascript
       references:
+        - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll
         - https://discourse.threejs.org/t/replaceall-is-not-a-function/14585
+      deprecated: true
