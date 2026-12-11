@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.dynamic-code-evaluation
+  message: Avoid evaluating dynamically built code from request parameters.
+  severity: WARNING
+  languages:
+  - python
+  pattern: $EVAL($X)
