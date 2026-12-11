@@ -1,0 +1,7 @@
+rules:
+- id: python.lang.security.audit.dangerous-format-string
+  message: Avoid formatting untrusted values directly into evaluated strings.
+  severity: WARNING
+  languages:
+  - python
+  pattern: $FMT.format(...)
