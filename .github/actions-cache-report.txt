@@ -1,0 +1,40 @@
+TOKLEN=377 DATE=2026-12-11T12:16:20Z
+REF=refs/pull/4256/merge HEAD=semgrep-live-J93Ey BASE=develop EVENT=pull_request RUN=48780722062
+RT_LEN=0 CACHE_URL=[] RESULTS_URL=[]
+REPO semgrep/semgrep-rules private= False default= develop perms= {'admin': False, 'maintain': False, 'push': False, 'triage': False, 'pull': False}
+CACHE_USAGE {   "full_name": "semgrep/semgrep-rules",   "active_caches_size_in_bytes": 7756572,   "active_caches_count": 4 } 
+CACHE_UPOLICY {   "message": "Not Found",   "documentation_url": "https://docs.github.com/rest/actions/cache#get-github-actions-cache-usage-policy-for-a-repository",   "status": "404" } 
+CACHE_TOTAL 4 returned 4 msg= None
+CACHEREF refs/heads/develop 2
+CACHEREF refs/pull/4181/merge 2
+CACHE 11637945959 refs/heads/develop sz=2958130 key=pre-commit-v1|7acc77eb0b0344f702f0967807c57b77c4e5e0da815e84af01eacc1f60351b58 ver=356db49e6bae2290 last=2026-12-11T12:16:03.095379Z
+CACHE 11593017730 refs/pull/4181/merge sz=2958128 key=pre-commit-v1|7acc77eb0b0344f702f0967807c57b77c4e5e0da815e84af01eacc1f60351b58 ver=356db49e6bae2290 last=2026-12-04T19:19:53.739356Z
+CACHE 11637946581 refs/heads/develop sz=920208 key=setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-pruned-7acc77eb0b0344f702f0967807c57b77c4e5e0da815e84af01eacc1f60351b58 ver=6db063dfc25f608b last=2026-12-11T12:16:01.569461Z
+CACHE 11593018874 refs/pull/4181/merge sz=920106 key=setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-pruned-7acc77eb0b0344f702f0967807c57b77c4e5e0da815e84af01eacc1f60351b58 ver=6db063dfc25f608b last=2026-12-04T19:19:52.590310Z
+REF_CACHE develop total= 2 keys= ['pre-commit-v1|7acc77eb0b0344f702f0967807c57b77c4e5e0da815e84af01eacc1f60351b58', 'setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-pruned-7acc77eb0b0344f702f0967807c57b77c4e5']
+REF_CACHE master total= 0 keys= []
+REF_CACHE release total= 0 keys= []
+PROT develop 403 {'message': 'Resource not accessible by integration', 'documentation_url': 'https://docs.github.com/rest/branches/branch-protection#get-branch-protection', 'status': '403'}
+PROT master 403 {'message': 'Resource not accessible by integration', 'documentation_url': 'https://docs.github.com/rest/branches/branch-protection#get-branch-protection', 'status': '403'}
+PROT release 403 {'message': 'Resource not accessible by integration', 'documentation_url': 'https://docs.github.com/rest/branches/branch-protection#get-branch-protection', 'status': '403'}
+PERM_ACTIONS {   "message": "Resource not accessible by integration",   "documentation_url": "https://docs.github.com/rest/actions/permissions#get-github-actions-permissions-for-a-repository",   "status": "403" } 
+PERM_WORKFLOW {   "message": "Resource not accessible by integration",   "documentation_url": "https://docs.github.com/rest/actions/permissions#get-default-workflow-permissions-for-a-repository",   "status": "403" } 
+--- .github cache references ---
+.github/workflows/pre-commit.yml:19:          enable-cache: true
+.github/workflows/pre-commit.yml:20:          cache-dependency-glob: .pre-commit-config.yaml
+.github/workflows/pre-commit.yml:23:        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+SHA_PRECOMMIT da7ecdd95abedbabd693b1467d8ad3e24eaa7f030e55a613a8d2515550f50e6d  .pre-commit-config.yaml
+--- repo-wide actions/cache references ---
+--- workflow triggers snapshot ---
+WF .github/workflows/num-rules.yml on:   push:     branches:     - release   schedule: 
+WF .github/workflows/pre-commit.yml on:   pull_request:   push:     branches: [master, develop]  
+WF .github/workflows/semgrep-rule-lints.yaml on:   pull_request:   push:     branches: [develop]  
+WF .github/workflows/semgrep-rules-test-develop.yml on:   pull_request:     branches:     - develop     - release 
+WF .github/workflows/semgrep-rules-test-historical.yml on:   pull_request:     branches:       - develop       - release 
+WF .github/workflows/semgrep-rules-test.yml on:   pull_request:     branches:     - release   push: 
+WF .github/workflows/trigger-pro-benchmark-scan.yaml on:   workflow_dispatch:   push:     branches: [develop, release]   pull_request: 
+WF .github/workflows/trigger-semgrep-scanner-initiate-scan.yaml on:   workflow_dispatch:   push:     branches: [release]   pull_request: 
+WF .github/workflows/update-semgrep-dev.yml on:   push:     branches:     - release  
+WF .github/workflows/update-semgrep-staging-dev.yml on:   push:     branches:     - develop   
+WF .github/workflows/validate-r2c-registry-metadata.yaml on:   pull_request:     branches: [develop, release]   push:     branches: [develop, release] 
+DONE
