@@ -259,8 +259,9 @@ contract StakingRewards is IStakingRewards, RewardsDistributionRecipient, Reentr
         require(amount != 0, "Cannot withdraw 0");
 
         // not using safe math, because there is no way to overflow if stake tokens not overflow
+        // ruleid: basic-arithmetic-underflow
         _totalSupply = _totalSupply - amount;
-        // todoruleid: basic-arithmetic-underflow
+        // ruleid: basic-arithmetic-underflow
         _balances[user] = _balances[user] - amount;
         // not using safe transfer, because we working with trusted tokens
         require(stakingToken.transfer(recipient, amount), "token transfer failed");
@@ -336,7 +337,8 @@ contract RemcoToken is Token, Owned {
     function transfer(address _to, uint256 _amount) returns (bool success) {
         // according to AssetToken's total supply, never overflow here
         if (balanceOf[msg.sender] >= _amount
-            && _amount > 0) {            
+            && _amount > 0) {
+            // ok: basic-arithmetic-underflow
             balanceOf[msg.sender] -= uint112(_amount);
             balanceOf[_to] = _amount.add(balanceOf[_to]).toUINT112();
             soldToken = _amount.add(soldToken).toUINT112();
@@ -358,6 +360,7 @@ contract RemcoToken is Token, Owned {
             && allowed[_from][msg.sender] >= _amount
             && _amount > 0) {
             balanceOf[_from] = balanceOf[_from].sub(_amount).toUINT112();
+            // ok: basic-arithmetic-underflow
             allowed[_from][msg.sender] -= _amount;
             balanceOf[_to] = _amount.add(balanceOf[_to]).toUINT112();
             Transfer(_from, _to, _amount);
@@ -390,7 +393,7 @@ contract RemcoToken is Token, Owned {
   //Burn tokens from owner account
   function burn(uint256 _count) public returns (bool success)
   {
-          // todoruleid: basic-arithmetic-underflow
+          // ruleid: basic-arithmetic-underflow
           balanceOf[msg.sender] -=uint112( _count);
           deleteToken = _count.add(deleteToken).toUINT112();
          _totalSupply = _totalSupply.sub(_count).toUINT112();
