@@ -6,22 +6,34 @@ on:
     branches: [release]
   pull_request:
     branches: [develop, release]
+permissions:
+  contents: read
+
 jobs:
   trigger:
     # do not run automatically if rule is posted from the playground (can still be started manually)
     # PRs posted by first time contributors already need approval as well
-    if: github.actor != 'semgrep-dev-pr-bot'
+    # SECURITY: never run with ARGO_WORKFLOWS_TOKEN for PRs opened by the
+    # playground bot (attacker-controllable content), or for events created
+    # with the workflow GITHUB_TOKEN. Note bot actors carry a "[bot]" suffix.
+    if: >-
+      github.actor != 'semgrep-dev-pr-bot[bot]' &&
+      github.triggering_actor != 'semgrep-dev-pr-bot[bot]' &&
+      github.actor != 'github-actions[bot]' &&
+      github.triggering_actor != 'github-actions[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.user.login != 'semgrep-dev-pr-bot[bot]')
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - id: changed-files
         name: get changed files
         env:
           HEAD_REF: ${{ github.head_ref }}
         run: |
-          CHANGED_FILES=$(git diff --name-only origin/develop origin/$HEAD_REF | xargs -0 | sed '/^$/d' | sed -r '/^(.github|bash|generic|json|problem-based-packs|scripts|stats|trusted_python|yaml)/d' | sed -n '/.*yaml/p' | tr '\n' ' ')
+          CHANGED_FILES=$(git diff --name-only origin/develop "origin/${HEAD_REF}" | xargs -0 | sed '/^$/d' | sed -r '/^(.github|bash|generic|json|problem-based-packs|scripts|stats|trusted_python|yaml)/d' | sed -n '/.*yaml/p' | tr '\n' ' ')
           echo "changed_files=$CHANGED_FILES" >> $GITHUB_ENV
       - id: print-changed-files
         name: debugging step - print changed files
@@ -43,8 +55,11 @@ jobs:
         env:
           GH_REF: ${{ github.ref }}
           REPO_NAME: ${{ github.event.repository.name }}
+          ARGO_TOKEN: ${{ secrets.ARGO_WORKFLOWS_TOKEN }}
         run: |
-          curl -X POST https://argo.corp.r2c.dev/api/v1/events/security-research/initiate-scan-on-push -H "Authorization: ${{ secrets.ARGO_WORKFLOWS_TOKEN }}" -d "{ \"repo\": \"$REPO_NAME\", \"branch\" : \"$GH_REF\"}"
+          jq -n --arg repo "$REPO_NAME" --arg branch "$GH_REF" '{repo: $repo, branch: $branch}' \
+          | curl -sS -X POST https://argo.corp.r2c.dev/api/v1/events/security-research/initiate-scan-on-push \
+              -H "Authorization: ${ARGO_TOKEN}" -H 'Content-Type: application/json' --data-binary @-
       - name: Trigger semgrep-scanner argo workflow on PR to develop or release
         env:
           CHANGED_FILES: ${{ env.changed_files }}
@@ -52,6 +67,11 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           REPO_NAME: ${{ github.event.repository.name }}
           PR_HEAD_SHA: ${{github.event.pull_request.head.sha}}
+          ARGO_TOKEN: ${{ secrets.ARGO_WORKFLOWS_TOKEN }}
         if: github.event_name == 'pull_request' && env.changed_lang_count > 0
         run: |
-          curl -X POST https://argoworkflows-dev2.corp.r2c.dev/api/v1/events/security-research/initiate-scan-argo -H "Authorization: ${{ secrets.ARGO_WORKFLOWS_TOKEN }}" -d "{\"branch\" : \"$HEAD_REF\", \"repo\" : \"$REPO_NAME\", \"commit\" : \"$PR_HEAD_SHA\", \"changed_files\" : \"$CHANGED_FILES\" , \"langs\" : \"$CHANGED_LANGS\"}"
+          jq -n --arg branch "$HEAD_REF" --arg repo "$REPO_NAME" --arg commit "$PR_HEAD_SHA" \
+                --arg files "$CHANGED_FILES" --arg langs "$CHANGED_LANGS" \
+            '{branch: $branch, repo: $repo, commit: $commit, changed_files: $files, langs: $langs}' \
+          | curl -sS -X POST https://argoworkflows-dev2.corp.r2c.dev/api/v1/events/security-research/initiate-scan-argo \
+              -H "Authorization: ${ARGO_TOKEN}" -H 'Content-Type: application/json' --data-binary @-

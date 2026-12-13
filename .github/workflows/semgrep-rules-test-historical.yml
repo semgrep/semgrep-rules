@@ -8,6 +8,9 @@ on:
     branches:
       - develop
       - release
+permissions:
+  contents: read
+
 jobs:
   test-historical:
     name: rules-test-historical
@@ -15,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
         with:
+          persist-credentials: false
           path: semgrep-rules
           fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
@@ -49,6 +53,8 @@ jobs:
         run: |
           docker run --rm -v ${GITHUB_WORKSPACE}/semgrep-rules:/src returntocorp/semgrep:${SEMGREP_OLD_VERSION} semgrep --validate --config /src
       - name: test with historical semgrep version
+        env:
+          ALL_CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
         run: |
           TESTSUITE_OUTPUT="$(docker run --rm -v ${GITHUB_WORKSPACE}/semgrep-rules:/src returntocorp/semgrep:${SEMGREP_OLD_VERSION} semgrep --test --test-ignore-todo /src || true)"
           echo "=== Testsuite output ==="
@@ -58,11 +64,11 @@ jobs:
           echo "=== All test failures ==="
           echo "${FAILURES}"
           echo "=== Changed files ==="
-          echo ${{ steps.changed-files.outputs.all_changed_files }}
+          echo "${ALL_CHANGED_FILES}"
           echo "====================="
           PR_FAILURES=()
           if [ ! -z "${FAILURES}" ] ; then
-            CHANGED=${{ steps.changed-files.outputs.all_changed_files }}
+            CHANGED="${ALL_CHANGED_FILES}"
             for file in ${CHANGED//,/ } ; do
               if echo "${FAILURES}" | grep -w $file > /dev/null ; then
                 PR_FAILURES+=("${file}")
