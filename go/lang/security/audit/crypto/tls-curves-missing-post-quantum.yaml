@@ -1,0 +1,71 @@
+rules:
+- id: tls-curves-missing-post-quantum
+  message: >-
+    This TLS configuration sets an explicit `CurvePreferences` list with no post-quantum key exchange.
+    Since Go 1.24, leaving `CurvePreferences` empty enables the hybrid post-quantum `X25519MLKEM768`
+    key exchange by default (Go 1.26 also adds `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`).
+    Setting the field replaces that default, so connections silently fall back to classical key
+    exchange, and recorded traffic could later be decrypted by a quantum computer
+    ("harvest now, decrypt later"). Add `tls.X25519MLKEM768` to the list (or `tls.SecP256r1MLKEM768` /
+    `tls.SecP384r1MLKEM1024` where only FIPS-approved curves are allowed), or remove `CurvePreferences`
+    to keep Go's post-quantum defaults. If a classical-only list is deliberate (for example, for a peer
+    that cannot handle post-quantum handshakes), keep it limited to that peer and add a `nosemgrep`
+    comment explaining why.
+  metadata:
+    cwe:
+    - 'CWE-327: Use of a Broken or Risky Cryptographic Algorithm'
+    owasp:
+    - A02:2021 - Cryptographic Failures
+    - A04:2025 - Cryptographic Failures
+    references:
+    - https://pkg.go.dev/crypto/tls#Config.CurvePreferences
+    - https://go.dev/doc/go1.24#cryptotlspkgcryptotls
+    - https://go.dev/doc/go1.26#cryptotlspkgcryptotls
+    - https://github.com/securego/gosec/pull/1844
+    category: security
+    technology:
+    - go
+    confidence: HIGH
+    subcategory:
+    - audit
+    likelihood: LOW
+    impact: MEDIUM
+    vulnerability_class:
+    - Insecure Configuration
+  languages: [go]
+  severity: WARNING
+  patterns:
+  - pattern-either:
+    - pattern-inside: |
+        tls.Config{..., CurvePreferences: $LIST, ...}
+    - pattern-inside: |
+        $CFG.CurvePreferences = $LIST
+    - pattern-inside: |
+        $VAR := $LIST
+        ...
+        tls.Config{..., CurvePreferences: $VAR, ...}
+    - pattern-inside: |
+        $VAR := $LIST
+        ...
+        $CFG.CurvePreferences = $VAR
+  - pattern-not-inside: |
+      tls.Config{..., MaxVersion: tls.VersionTLS12, ...}
+  - pattern-not-inside: |
+      tls.Config{..., MaxVersion: tls.VersionTLS11, ...}
+  - pattern-not-inside: |
+      tls.Config{..., MaxVersion: tls.VersionTLS10, ...}
+  - pattern: $LIST
+  - pattern: |
+      []tls.CurveID{$FIRST, ...}
+  # `make([]tls.CurveID, n)` also matches the pattern above; only report lists of named curves
+  - metavariable-regex:
+      metavariable: $FIRST
+      regex: ^[A-Za-z_][\w.]*$
+  - pattern-not: |
+      []tls.CurveID{..., tls.X25519MLKEM768, ...}
+  - pattern-not: |
+      []tls.CurveID{..., tls.SecP256r1MLKEM768, ...}
+  - pattern-not: |
+      []tls.CurveID{..., tls.SecP384r1MLKEM1024, ...}
+  - pattern-not: |
+      []tls.CurveID{..., tls.MLKEM1024, ...}
