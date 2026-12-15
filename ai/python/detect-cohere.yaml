@@ -1,0 +1,20 @@
+rules:
+  - id: detect-cohere
+    languages:
+      - python
+    severity: INFO
+    message: "Possibly found usage of AI: Cohere"
+    pattern-either:
+      - pattern: import cohere
+      - pattern: cohere.Client(...)
+      - pattern: cohere.ClientV2(...)
+      - pattern: $CLIENT.chat(...,model=...,...)
+    metadata:
+      references:
+        - https://semgrep.dev/blog/2024/detecting-shadow-ai
+        - https://docs.cohere.com/docs/text-gen-quickstart
+      category: maintainability
+      technology:
+        - genAI
+        - LLMs
+      confidence: LOW
