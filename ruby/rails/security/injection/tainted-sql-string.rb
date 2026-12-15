@@ -170,4 +170,35 @@ class UsersController < ApplicationController
     User.where("id = " + params[:id])
   end
 
+  def arel_bad7
+    # ruleid:tainted-sql-string
+    User.where(Arel.sql("'#{params[:x]}'").eq(1))
+  end
+
+  def arel_bad8
+    # ruleid:tainted-sql-string
+    User.where(Arel.sql("'#{params[:x]}'")[:a].eq(1))
+  end
+
+  def arel_bad9
+    # ruleid:tainted-sql-string
+    raw = Arel.sql("x = '#{params[:a]}'")
+    User.where(User.arel_table[:a].eq(raw))
+  end
+
+  def arel_bad10
+    # ruleid:tainted-sql-string
+    User.order(Arel.sql(params[:sort]))
+  end
+
+  def arel_bad11
+    # ruleid:tainted-sql-string
+    User.order(Arel::Nodes::SqlLiteral.new(params[:sort]))
+  end
+
+  def arel_ok8
+    # ok:tainted-sql-string
+    User.order(Arel.sql("name ASC"))
+  end
+
 end
