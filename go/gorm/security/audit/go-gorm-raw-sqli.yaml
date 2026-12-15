@@ -1,0 +1,53 @@
+rules:
+  - id: go-gorm-raw-sql-injection
+    mode: taint
+    languages: [go]
+    severity: WARNING
+    message: >-
+      User-controlled input from an HTTP request reaches a GORM raw SQL
+      string (`Raw`/`Exec`/`Where`) without being parameterized. An attacker
+      can alter the query. Use `?` placeholders and pass values as arguments,
+      e.g. `db.Raw("... WHERE name = ?", name)`.
+    metadata:
+      category: security
+      technology:
+        - gorm
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp:
+        - A01:2017 - Injection
+        - A03:2021 - Injection
+        - A05:2025 - Injection
+      references:
+        - https://gorm.io/docs/security.html#SQL-injection-Methods
+        - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: MEDIUM
+      subcategory:
+        - vuln
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: "($Q : url.Values).Get(...)"
+              - pattern: "($R : *http.Request).URL.Query()"
+              - pattern: "($R : *http.Request).FormValue(...)"
+              - pattern: "($R : *http.Request).PostFormValue(...)"
+    pattern-sanitizers:
+      - patterns:
+          - pattern-either:
+              - pattern: strconv.Atoi(...)
+              - pattern: strconv.ParseInt(...)
+              - pattern: strconv.ParseUint(...)
+              - pattern: strconv.ParseFloat(...)
+              - pattern: strconv.ParseBool(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: |
+              import "gorm.io/gorm"
+              ...
+          - pattern: $DB.$METHOD($SQL, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(Raw|Exec|Where)$
+          - focus-metavariable: $SQL
