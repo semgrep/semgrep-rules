@@ -36,6 +36,15 @@ rules:
   pattern-sanitizers:
   - pattern: |
       $PARAMS.slice(...)
+  # Arel predicates (e.g. Model.arel_table[:col].eq(value)) build AST nodes whose values
+  # are quoted and type cast when compiled, so they are not string-built SQL. Raw SQL
+  # passed in via Arel.sql(...) is still treated as tainted.
+  - patterns:
+    - pattern: $T[...].$M(...)
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^(eq|not_eq|gt|gteq|lt|lteq|in|not_in|matches|does_not_match|between|not_between)(_any|_all)?$
+    - pattern-not: $T[...].$M(..., Arel.sql(...), ...)
   pattern-sinks:
   - patterns:
     - pattern-either:

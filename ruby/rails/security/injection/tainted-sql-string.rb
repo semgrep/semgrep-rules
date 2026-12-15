@@ -99,5 +99,75 @@ class UsersController < ApplicationController
     user = User.where(params.slice(:user_id))[0]
   end
 
-end
+  # Arel predicates build parameterised AST nodes, not string-built SQL
 
+  def arel_ok1
+    # ok:tainted-sql-string
+    user = User.where(User.arel_table[:user_id].eq(params[:user_id]))
+  end
+
+  def arel_ok2
+    # ok:tainted-sql-string
+    user = User.where(User.arel_table[:email].matches(params[:email]))
+  end
+
+  def arel_ok3
+    ids = params[:school_class].keys.map(&:to_i)
+    # ok:tainted-sql-string
+    scope = Mark.where(SchoolClass.arel_table[:id].in(ids))
+  end
+
+  def arel_ok4
+    # ok:tainted-sql-string
+    scope = Mark.where(Mark.arel_table[:updated_at].gteq(params[:from]).and(Mark.arel_table[:updated_at].lteq(params[:to])))
+  end
+
+  def arel_ok5(scope)
+    # ok:tainted-sql-string
+    q = Mark.where(scope.table[:student_id].eq(params[:student_id]))
+  end
+
+  def arel_ok6
+    ids = Foo.where(student_id: params[:student_id]).pluck(:id)
+    # ok:tainted-sql-string
+    Bar.where(Bar.arel_table[:foo_id].not_in(ids))
+  end
+
+  def arel_ok7
+    # ok:tainted-sql-string
+    Bar.where(Bar.arel_table[:foo_id].in(params[:ids].split(',')))
+  end
+
+  # Raw SQL, including raw SQL passed to Arel, must still be flagged
+
+  def arel_bad1
+    # ruleid:tainted-sql-string
+    User.where(Arel.sql("name = '#{params[:name]}'"))
+  end
+
+  def arel_bad2
+    # ruleid:tainted-sql-string
+    User.where(User.arel_table[:id].eq(1).and(Arel.sql("name = '#{params[:name]}'")))
+  end
+
+  def arel_bad3
+    # ruleid:tainted-sql-string
+    User.where(User.arel_table[:name].eq(Arel.sql("'#{params[:name]}'")))
+  end
+
+  def arel_bad4
+    # ruleid:tainted-sql-string
+    User.where("name = '#{params[:name]}'")
+  end
+
+  def arel_bad5
+    # ruleid:tainted-sql-string
+    User.where(params[:conditions])
+  end
+
+  def arel_bad6
+    # ruleid:tainted-sql-string
+    User.where("id = " + params[:id])
+  end
+
+end
