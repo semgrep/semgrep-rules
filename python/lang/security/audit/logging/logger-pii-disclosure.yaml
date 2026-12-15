@@ -1,0 +1,43 @@
+rules:
+- id: python-logger-pii-disclosure
+  patterns:
+  - pattern-either:
+    - pattern: $LOGGER.$METHOD(..., $PII, ...)
+    - pattern: $LOGGER.$METHOD(..., f"...{$PII}...", ...)
+    - pattern: $LOGGER.$METHOD(..., "..." % $PII, ...)
+    - pattern: $LOGGER.$METHOD(..., "..." % (..., $PII, ...), ...)
+    - pattern: $LOGGER.$METHOD(..., "...".format(..., $PII, ...), ...)
+    - pattern: $LOGGER.$METHOD(..., "...".format(..., $KEY=$PII, ...), ...)
+    - pattern: $LOGGER.$METHOD(..., "..." + $PII, ...)
+    - pattern: $LOGGER.$METHOD(..., $PII + "...", ...)
+  - metavariable-regex:
+      metavariable: $LOGGER
+      regex: (?i)^(\w+\.)*(_*logger|_*log|logging)$
+  - metavariable-regex:
+      metavariable: $METHOD
+      regex: ^(debug|info|warn|warning|error|exception|critical|fatal|log)$
+  - metavariable-regex:
+      metavariable: $PII
+      regex: ^(\w+\.)*((\w+_)?(?i:e_?mail|e_?mail_?address|ssn|social_?security_?(number|num|no)?|date_?of_?birth|dob|birth_?date|phone_?(number|num|no)?|mobile_?(number|num|no)|credit_?card(_?(number|num|no))?|card_?(number|num|no)|cc_?(number|num|no)|passport_?(number|num|no)?|national_?id|tax_?id|drivers?_?licen[cs]e(_?(number|num|no))?)|[a-z][a-zA-Z0-9]*(Email|EmailAddress|Ssn|SSN|SocialSecurityNumber|DateOfBirth|Dob|DOB|BirthDate|PhoneNumber|CreditCard|CreditCardNumber|CardNumber|PassportNumber|NationalId|TaxId))$
+  message: >-
+    A Python logger call includes '$PII', which looks like personally identifiable information (PII) such as an email address, social security number, phone number, date of birth, or payment card number. Log files are usually retained for a long time, shipped to third-party log processors, and readable by many people, so writing PII to them can violate privacy regulations (GDPR, CCPA, HIPAA, PCI DSS) and increases the impact of a log leak. Remove the value from the log message, or log a non-identifying substitute such as an internal user ID, a salted hash, or a masked value (for example, only the last four digits).
+  severity: WARNING
+  languages: [python]
+  metadata:
+    cwe:
+    - 'CWE-532: Insertion of Sensitive Information into Log File'
+    category: security
+    technology:
+    - python
+    owasp:
+    - A09:2021 - Security Logging and Monitoring Failures
+    - A09:2025 - Security Logging & Alerting Failures
+    references:
+    - https://cwe.mitre.org/data/definitions/532.html
+    - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude
+    - https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures
+    subcategory:
+    - audit
+    likelihood: LOW
+    impact: MEDIUM
+    confidence: LOW
