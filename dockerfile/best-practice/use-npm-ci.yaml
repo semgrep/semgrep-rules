@@ -1,0 +1,43 @@
+# Prefer lockfile-enforced npm installs in Dockerfile builds.
+rules:
+  - id: use-npm-ci
+    languages: [dockerfile]
+    severity: INFO
+    message: >-
+      This build copies package-lock.json and then runs npm install, which can
+      update the lockfile. Use npm ci to install from the lockfile and fail if
+      it disagrees with package.json.
+    metadata:
+      category: best-practice
+      technology:
+        - dockerfile
+        - npm
+      references:
+        - https://docs.npmjs.com/cli/commands/npm-ci/
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      COPY package.json package-lock.json $DEST
+                      RUN ...
+                  - pattern-inside: |
+                      COPY package-lock.json package.json $DEST
+                      RUN ...
+              - metavariable-regex:
+                  metavariable: $DEST
+                  regex: '^\./?$'
+          - pattern-inside: |
+              COPY ["package.json", "package-lock.json", "."]
+              RUN ...
+          - pattern-inside: |
+              COPY ["package.json", "package-lock.json", "./"]
+              RUN ...
+          - pattern-inside: |
+              COPY ["package-lock.json", "package.json", "."]
+              RUN ...
+          - pattern-inside: |
+              COPY ["package-lock.json", "package.json", "./"]
+              RUN ...
+      # Match the whole instruction so commands such as "cd /tmp && npm install" stay out of scope.
+      - pattern-regex: '(?m)^\h*(?i:RUN)\h+(?:npm\h+(?:install|i)|\[\h*"npm"\h*,\h*"(?:install|i)"\h*\])\h*\r?$'
