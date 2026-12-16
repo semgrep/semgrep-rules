@@ -3,7 +3,7 @@ rules:
     languages: [dockerfile]
     message: >-
       Only the exit code from the final command in this RUN instruction will be evaluated unless 'pipefail' is set.
-      If you want to fail the command at any stage in the pipe, set 'pipefail' by including 'SHELL ["/bin/bash", "-o", "pipefail", "-c"] before the command.
+      If you want to fail the command at any stage in the pipe, set 'pipefail' by including 'SHELL ["/bin/bash", "-o", "pipefail", "-c"]' before the command, or inline in the RUN command (for example, 'RUN bash -o pipefail -c "..."').
       If you're using alpine and don't have bash installed, communicate this explicitly with `SHELL ["/bin/ash"]`.
     metadata:
       references:
@@ -13,9 +13,8 @@ rules:
       technology:
         - dockerfile
     patterns:
-      - pattern-either:
-          - pattern: RUN ... | ...
-          - pattern: RUN ... || ...
+      - pattern: RUN ... | ...
+      - pattern-not: RUN ... pipefail ...
       - pattern-not-inside: |
           SHELL [..., "pipefail", ...]
           ...
