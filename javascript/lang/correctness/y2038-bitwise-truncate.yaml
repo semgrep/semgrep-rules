@@ -1,0 +1,28 @@
+rules:
+  - id: y2038-bitwise-truncate
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Bitwise operators convert to signed 32-bit, so this timestamp wraps at
+      2038-01-19 03:14:07 UTC (milliseconds wrap immediately). Use Math.floor or Math.trunc.
+    metadata:
+      category: correctness
+      technology:
+        - javascript
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern-either:
+          - pattern: $E | 0
+          - pattern: ~~$E
+          - pattern: $E >> 0
+          - pattern: $E << 0
+      - metavariable-pattern:
+          metavariable: $E
+          pattern-either:
+            - pattern: Date.now()
+            - pattern: $D.getTime()
+            - pattern: $D.valueOf()
+            - pattern: new Date(...)
+            - pattern-regex: \b(?:\w*_|\w*[a-z0-9](?=[A-Z]))?(?i:(?:created|updated|modified|deleted|expires|expired|expire|issued|started|ended|start|end|login|logged_?in|seen|sent|received|published|scheduled|refreshed|synced|closed|opened|completed|cancell?ed|last_?(?:login|seen|used|modified|access|accessed|update|updated|active|activity|run|sync)|valid_?(?:until|from)|not_?(?:after|before))_?(?:at|time|ts|timestamp|epoch|secs|seconds))\b(?!\s*\()|(?i:timestamp|unix_?time|epoch_?(?:sec|second|ms|milli|time)|since_?epoch)

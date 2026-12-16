@@ -1,0 +1,28 @@
+rules:
+  - id: y2038-int32-time-field
+    languages: [go]
+    severity: WARNING
+    message: >-
+      Struct field $F looks like a timestamp but is int32. It overflows at
+      2038-01-19 03:14:07 UTC. Use int64 or time.Time.
+    metadata:
+      category: correctness
+      technology:
+        - go
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern: |
+          type $S struct {
+            ...
+            $F int32
+            ...
+          }
+      - focus-metavariable: $F
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?:(?:\w*_|\w*[a-z0-9](?=[A-Z]))?(?i:(?:created|updated|modified|deleted|expires|expired|expire|issued|started|ended|start|end|login|logged_?in|seen|sent|received|published|scheduled|refreshed|synced|closed|opened|completed|cancell?ed|last_?(?:login|seen|used|modified|access|accessed|update|updated|active|activity|run|sync)|valid_?(?:until|from)|not_?(?:after|before))_?(?:at|time|ts|timestamp|epoch|secs|seconds))|(?i:.*(?:timestamp|unix_?time|epoch_?(?:sec|second|ms|milli|time)|since_?epoch).*|expir(?:y|es|ation)|deadline))$
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?![A-Z0-9_]+$)(?!.*(?i:days|hours|minutes|seconds|secs|millis|duration|ttl|timeout|interval|until|count|window|delay)).*$

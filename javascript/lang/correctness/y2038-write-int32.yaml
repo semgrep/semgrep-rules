@@ -1,0 +1,25 @@
+rules:
+  - id: y2038-write-int32
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Timestamp written as a signed 32-bit integer. It overflows at 2038-01-19 03:14:07 UTC.
+      Use writeBigInt64BE/LE or setBigInt64 with BigInt(seconds).
+    metadata:
+      category: correctness
+      technology:
+        - javascript
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern-either:
+          - pattern: $B.writeInt32BE($E, ...)
+          - pattern: $B.writeInt32LE($E, ...)
+          - pattern: $DV.setInt32($O, $E, ...)
+      - metavariable-pattern:
+          metavariable: $E
+          pattern-either:
+            - pattern: Date.now()
+            - pattern: $D.getTime()
+            - pattern-regex: \b(?:\w*_|\w*[a-z0-9](?=[A-Z]))?(?i:(?:created|updated|modified|deleted|expires|expired|expire|issued|started|ended|start|end|login|logged_?in|seen|sent|received|published|scheduled|refreshed|synced|closed|opened|completed|cancell?ed|last_?(?:login|seen|used|modified|access|accessed|update|updated|active|activity|run|sync)|valid_?(?:until|from)|not_?(?:after|before))_?(?:at|time|ts|timestamp|epoch|secs|seconds))\b(?!\s*\()|(?i:timestamp|unix_?time|epoch_?(?:sec|second|ms|milli|time)|since_?epoch)

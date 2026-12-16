@@ -1,0 +1,29 @@
+rules:
+  - id: y2038-int-time-field
+    languages: [java]
+    severity: WARNING
+    message: >-
+      Field or variable $F looks like a timestamp but is a 32-bit int. It overflows at
+      2038-01-19 03:14:07 UTC. Use long or java.time.Instant.
+    metadata:
+      category: correctness
+      technology:
+        - java
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern-either:
+          - pattern: int $F;
+          - pattern: int $F = $V;
+          - pattern: Integer $F;
+          - pattern: Integer $F = $V;
+      - pattern-not-inside: $R $M(...) { ... }
+      - pattern-not-inside: $M(...) { ... }
+      - pattern-not-inside: static { ... }
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?:(?:\w*_|\w*[a-z0-9](?=[A-Z]))?(?i:(?:created|updated|modified|deleted|expires|expired|expire|issued|started|ended|start|end|login|logged_?in|seen|sent|received|published|scheduled|refreshed|synced|closed|opened|completed|cancell?ed|last_?(?:login|seen|used|modified|access|accessed|update|updated|active|activity|run|sync)|valid_?(?:until|from)|not_?(?:after|before))_?(?:at|time|ts|timestamp|epoch|secs|seconds))|(?i:.*(?:timestamp|unix_?time|epoch_?(?:sec|second|ms|milli|time)|since_?epoch).*|expir(?:y|es|ation)|deadline))$
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(?![A-Z0-9_]+$)(?!.*(?i:days|hours|minutes|seconds|secs|millis|duration|ttl|timeout|interval|until|count|window|delay)).*$
