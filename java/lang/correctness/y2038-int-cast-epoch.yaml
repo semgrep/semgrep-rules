@@ -1,0 +1,31 @@
+rules:
+  - id: y2038-int-cast-epoch
+    languages: [java]
+    severity: WARNING
+    message: >-
+      Epoch seconds narrowed to int. A signed 32-bit int overflows at 2038-01-19 03:14:07 UTC.
+      Keep it as long.
+    metadata:
+      category: correctness
+      technology:
+        - java
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    pattern-either:
+      - pattern: (int) $X.getEpochSecond()
+      - pattern: (int) $X.toEpochSecond(...)
+      - pattern: Math.toIntExact($X.getEpochSecond())
+      - pattern: Math.toIntExact($X.toEpochSecond(...))
+      - patterns:
+          - pattern-either:
+              - pattern: (int) ($T / $D)
+              - pattern: Math.toIntExact($T / $D)
+          - pattern-not: (int) (($A - $B) / $D)
+          - pattern-not: Math.toIntExact(($A - $B) / $D)
+          - metavariable-pattern:
+              metavariable: $T
+              pattern-either:
+                - pattern: System.currentTimeMillis()
+                - pattern: $X.getTime()
+                - pattern: $X.toEpochMilli()

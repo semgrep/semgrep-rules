@@ -1,0 +1,30 @@
+rules:
+  - id: y2038-struct-pack
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Timestamp packed into 32 bits with struct format $FMT. A signed 32-bit value
+      overflows at 2038-01-19 03:14:07 UTC. Use "q" (int64) for this field.
+    metadata:
+      category: correctness
+      technology:
+        - python
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern-either:
+          - pattern: struct.pack($FMT, ..., $T, ...)
+          - pattern: struct.pack_into($FMT, $BUF, $OFF, ..., $T, ...)
+      - metavariable-regex:
+          metavariable: $FMT
+          regex: ^[rbu]*['"][<>!=@]?[0-9a-zA-Z?]*[il]
+      - metavariable-pattern:
+          metavariable: $T
+          patterns:
+            - pattern-either:
+                - pattern: time.time()
+                - pattern: $D.timestamp()
+                - pattern: calendar.timegm(...)
+                - pattern: time.mktime(...)
+                - pattern-regex: \b(?:\w*_|\w*[a-z0-9](?=[A-Z]))?(?i:(?:created|updated|modified|deleted|expires|expired|expire|issued|started|ended|start|end|login|logged_?in|seen|sent|received|published|scheduled|refreshed|synced|closed|opened|completed|cancell?ed|last_?(?:login|seen|used|modified|access|accessed|update|updated|active|activity|run|sync)|valid_?(?:until|from)|not_?(?:after|before))_?(?:at|time|ts|timestamp|epoch|secs|seconds))\b(?!\s*\()|(?i:timestamp|unix_?time|epoch_?(?:sec|second|ms|milli|time)|since_?epoch)

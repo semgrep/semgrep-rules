@@ -1,0 +1,22 @@
+rules:
+  - id: y2038-int32-unix
+    languages: [go]
+    severity: WARNING
+    message: >-
+      Unix time converted to int32. A signed 32-bit value overflows at
+      2038-01-19 03:14:07 UTC (milliseconds overflow immediately). Keep int64.
+    metadata:
+      category: correctness
+      technology:
+        - go
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern: int32($E)
+      - metavariable-pattern:
+          metavariable: $E
+          pattern-either:
+            - pattern: $T.Unix()
+            - pattern: $T.UnixMilli()
+            - pattern: $T.UnixNano()

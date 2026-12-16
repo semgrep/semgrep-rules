@@ -1,0 +1,34 @@
+rules:
+  - id: y2038-int32-ctor
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Timestamp stored in a 32-bit integer type. A signed 32-bit value overflows at
+      2038-01-19 03:14:07 UTC. Use int64 (numpy.int64, ctypes.c_int64).
+    metadata:
+      category: correctness
+      technology:
+        - python
+      references:
+        - https://en.wikipedia.org/wiki/Year_2038_problem
+        - https://github.com/KomalSrinivasan/y2038-semgrep
+    patterns:
+      - pattern-either:
+          - pattern: $NP.int32($T)
+          - pattern: $NP.array($T, ..., dtype=$NP.int32, ...)
+          - pattern: $NP.array($T, ..., dtype="int32", ...)
+          - pattern: $T.astype($NP.int32)
+          - pattern: $T.astype("int32")
+          - pattern: ctypes.c_int32($T)
+          - pattern: ctypes.c_int($T)
+          - pattern: c_int32($T)
+          - pattern: c_int($T)
+      - metavariable-pattern:
+          metavariable: $T
+          patterns:
+            - pattern-either:
+                - pattern: time.time()
+                - pattern: $D.timestamp()
+                - pattern: calendar.timegm(...)
+                - pattern: time.mktime(...)
+                - pattern-regex: \b(?:\w*_|\w*[a-z0-9](?=[A-Z]))?(?i:(?:created|updated|modified|deleted|expires|expired|expire|issued|started|ended|start|end|login|logged_?in|seen|sent|received|published|scheduled|refreshed|synced|closed|opened|completed|cancell?ed|last_?(?:login|seen|used|modified|access|accessed|update|updated|active|activity|run|sync)|valid_?(?:until|from)|not_?(?:after|before))_?(?:at|time|ts|timestamp|epoch|secs|seconds))\b(?!\s*\()|(?i:timestamp|unix_?time|epoch_?(?:sec|second|ms|milli|time)|since_?epoch)
