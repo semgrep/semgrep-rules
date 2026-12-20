@@ -126,3 +126,57 @@ def from_import_unsafe_load_all(stream):
     from yaml import unsafe_load_all
     #ruleid:avoid-pyyaml-load
     return unsafe_load_all(stream)
+
+# --- @TexasSlammer false positive: imported Loader name shadowed by a local class ---
+
+def positional_load_all_loader_from_import(stream):
+    from yaml import Loader
+    #ruleid:avoid-pyyaml-load
+    yaml.load_all(stream, Loader)
+
+
+def local_safe_loader_shadow(stream):
+    import yaml
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    #ok:avoid-pyyaml-load
+    yaml.load(stream, Loader)
+    #ok:avoid-pyyaml-load
+    yaml.load_all(stream, Loader)
+    #ruleid:avoid-pyyaml-load
+    yaml.load(stream, yaml.Loader)
+    #ruleid:avoid-pyyaml-load
+    yaml.load_all(stream, yaml.Loader)
+
+
+def local_safe_cloader_shadow(stream):
+    from yaml import safe_load
+
+    class CLoader(yaml.SafeLoader):
+        pass
+
+    #ok:avoid-pyyaml-load
+    yaml.load(stream, CLoader)
+
+
+def positional_loader_alias_from_import(stream):
+    from yaml import CLoader as CL
+    #ruleid:avoid-pyyaml-load
+    yaml.load(stream, CL)
+
+
+def positional_load_all_alias_from_import(stream):
+    from yaml import UnsafeLoader as UL
+    #ruleid:avoid-pyyaml-load
+    yaml.load_all(stream, UL)
+
+
+def call_before_local_shadow(stream):
+    from yaml import CLoader
+    #ruleid:avoid-pyyaml-load
+    yaml.load(stream, CLoader)
+
+    class CLoader(yaml.SafeLoader):
+        pass

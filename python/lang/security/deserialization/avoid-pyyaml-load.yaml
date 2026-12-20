@@ -51,10 +51,44 @@ rules:
     - pattern: yaml.load_all(..., Loader=yaml.Loader, ...)
     - pattern: yaml.load_all(..., Loader=yaml.UnsafeLoader, ...)
     - pattern: yaml.load_all(..., Loader=yaml.CLoader, ...)
-    # Positional Loader (PyYAML documented signature)
-    - pattern: yaml.load(..., yaml.Loader, ...)
-    - pattern: yaml.load(..., yaml.UnsafeLoader, ...)
-    - pattern: yaml.load(..., yaml.CLoader, ...)
-    - pattern: yaml.load_all(..., yaml.Loader, ...)
-    - pattern: yaml.load_all(..., yaml.UnsafeLoader, ...)
-    - pattern: yaml.load_all(..., yaml.CLoader, ...)
+    # Positional Loader (PyYAML documented signature).
+    # A bare loader name that a local class in the same scope redefines is not
+    # the PyYAML loader, even if another function imports that name from yaml.
+    - patterns:
+      - pattern-either:
+        - pattern: yaml.load(..., $LOADER, ...)
+        - pattern: yaml.load_all(..., $LOADER, ...)
+      - pattern-either:
+        - pattern: yaml.load(..., yaml.Loader, ...)
+        - pattern: yaml.load(..., yaml.UnsafeLoader, ...)
+        - pattern: yaml.load(..., yaml.CLoader, ...)
+        - pattern: yaml.load_all(..., yaml.Loader, ...)
+        - pattern: yaml.load_all(..., yaml.UnsafeLoader, ...)
+        - pattern: yaml.load_all(..., yaml.CLoader, ...)
+      - pattern-not:
+          patterns:
+          - pattern-either:
+            - pattern: yaml.load(..., Loader, ...)
+            - pattern: yaml.load_all(..., Loader, ...)
+          - pattern-inside: |
+              class Loader(...):
+                ...
+              ...
+      - pattern-not:
+          patterns:
+          - pattern-either:
+            - pattern: yaml.load(..., UnsafeLoader, ...)
+            - pattern: yaml.load_all(..., UnsafeLoader, ...)
+          - pattern-inside: |
+              class UnsafeLoader(...):
+                ...
+              ...
+      - pattern-not:
+          patterns:
+          - pattern-either:
+            - pattern: yaml.load(..., CLoader, ...)
+            - pattern: yaml.load_all(..., CLoader, ...)
+          - pattern-inside: |
+              class CLoader(...):
+                ...
+              ...
