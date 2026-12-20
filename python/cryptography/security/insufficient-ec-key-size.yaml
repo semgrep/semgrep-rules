@@ -3,18 +3,18 @@ rules:
   patterns:
     - pattern-inside: cryptography.hazmat.primitives.asymmetric.ec.generate_private_key(...)
     - pattern: cryptography.hazmat.primitives.asymmetric.ec.$SIZE
-    - metavariable-pattern:
+    # Flag every named curve except P-384 and P-521, the only curves approved
+    # for ECDH/ECDSA by CNSA 1.0. This includes P-256 (SECP256R1) and secp256k1.
+    - metavariable-regex:
         metavariable: $SIZE
-        pattern-either:
-           - pattern: SECP192R1
-           - pattern: SECT163K1
-           - pattern: SECT163R2
+        regex: ^(?!SECP384R1$|SECP521R1$)(SECP|SECT|BrainpoolP)\w+$
     - focus-metavariable: $SIZE
-  fix: |
-    SECP256R1
+  fix: SECP384R1
   message: >-
-    Detected an insufficient curve size for EC. NIST recommends
-    a key size of 224 or higher. For example, use 'ec.SECP256R1'.
+    Detected use of the elliptic curve '$SIZE'. Only P-384 and P-521 are considered
+    sufficient; other curves, including P-256, should not be used. Use 'ec.SECP384R1()'
+    or 'ec.SECP521R1()' as an interim measure, and plan a migration to post-quantum
+    algorithms such as ML-KEM (key establishment) or ML-DSA (signatures).
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'

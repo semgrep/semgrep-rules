@@ -1,8 +1,9 @@
 rules:
 - id: insufficient-dsa-key-size
   message: >-
-    Detected an insufficient key size for DSA. NIST recommends
-    a key size of 2048 or higher.
+    Detected generation of a DSA key. DSA is deprecated and should not be used at any
+    key size. Use ML-DSA for signatures. If a classical algorithm is required as an
+    interim measure, use ECDSA with P-384 or RSA with a key size of 3072 or higher.
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'
@@ -25,16 +26,10 @@ rules:
     functional-categories:
       - crypto::search::key-length::pycryptodome
       - crypto::search::key-length::pycryptodomex
-  options:
-    symbolic_propagation: true
   languages: [python]
   severity: WARNING
-  patterns:
-  - pattern-either:
-    - pattern: Crypto.PublicKey.DSA.generate(..., bits=$SIZE, ...)
-    - pattern: Crypto.PublicKey.DSA.generate($SIZE, ...)
-    - pattern: Cryptodome.PublicKey.DSA.generate(..., bits=$SIZE, ...)
-    - pattern: Cryptodome.PublicKey.DSA.generate($SIZE, ...)
-  - metavariable-comparison:
-      metavariable: $SIZE
-      comparison: $SIZE < 2048
+  # DSA is flagged at any key size: it is not approved in CNSA 1.0 or 2.0 and
+  # was removed from FIPS 186-5.
+  pattern-either:
+  - pattern: Crypto.PublicKey.DSA.generate(...)
+  - pattern: Cryptodome.PublicKey.DSA.generate(...)
