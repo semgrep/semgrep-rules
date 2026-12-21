@@ -1,0 +1,108 @@
+rules:
+  - id: guardrail-fail-open-exception
+    languages: [python]
+    severity: WARNING
+    message: >-
+      An exception raised by a guardrail, moderation, or policy check is caught
+      and handled by failing open (passing, returning True, returning an allow
+      verdict, or returning an empty violation list). When a guardrail or policy
+      engine errors, fails to parse, or times out, failing open lets unvetted
+      input or tool calls proceed. Fail closed instead by re-raising or
+      returning an explicit deny/block verdict.
+    metadata:
+      cwe:
+        - "CWE-636: Not Failing Securely ('Fail Open')"
+      category: security
+      subcategory:
+        - audit
+      likelihood: MEDIUM
+      impact: HIGH
+      confidence: MEDIUM
+      technology:
+        - ai
+        - llm
+        - mcp
+      references:
+        - https://cwe.mitre.org/data/definitions/636.html
+        - https://owaspai.org/docs/5_testing/
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  try:
+                      ...
+                      $OBJ.$METHOD(...)
+                      ...
+                  except ...:
+                      ...
+              - metavariable-regex:
+                  metavariable: $OBJ
+                  regex: (?i)^.*(guardrail|guard|policy|moderation|moderations|firewall|safety|authoriz|permission|pdp|shield).*$
+          - patterns:
+              - pattern-inside: |
+                  try:
+                      ...
+                      $FUNC(...)
+                      ...
+                  except ...:
+                      ...
+              - metavariable-regex:
+                  metavariable: $FUNC
+                  regex: (?i)^.*(guardrail|check_policy|evaluate_policy|enforce_policy|moderate|safety_check|authorize_tool|check_permission|validate_policy).*$
+      - pattern-either:
+          - pattern: |
+              try:
+                  ...
+              except ...:
+                  ...
+                  pass
+          - pattern: |
+              try:
+                  ...
+              except ...:
+                  ...
+                  return True
+          - pattern: |
+              try:
+                  ...
+              except ...:
+                  ...
+                  return []
+          - patterns:
+              - pattern: |
+                  try:
+                      ...
+                  except ...:
+                      ...
+                      return $VERDICT
+              - metavariable-regex:
+                  metavariable: $VERDICT
+                  regex: ^["'](?i:allow|allowed|pass|passed|proceed|ok|safe)["']$
+          - patterns:
+              - pattern: |
+                  try:
+                      ...
+                  except ...:
+                      ...
+                      return {..., "$KEY": True, ...}
+              - metavariable-regex:
+                  metavariable: $KEY
+                  regex: ^(?i:allow|allowed|safe|pass|passed)$
+          - pattern: |
+              try:
+                  ...
+              except ...:
+                  ...
+                  return {..., "flagged": False, ...}
+      - pattern-not: |
+          try:
+              ...
+          except ...:
+              ...
+              raise ...
+      - pattern-not: |
+          try:
+              ...
+          except ...:
+              ...
+              raise
