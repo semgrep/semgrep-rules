@@ -1,0 +1,49 @@
+rules:
+  - id: unsafe-tarfile-extract
+    languages:
+      - python
+    severity: ERROR
+    message: >-
+      Extracting a tar archive without an extraction filter can allow path traversal
+      (CVE-2007-4559): archive members with absolute paths or ".." components can
+      write files outside the destination directory. Pass an explicit filter such as
+      filter="data" (PEP 706) to extract()/extractall(), or validate members before
+      extraction.
+    metadata:
+      category: security
+      technology:
+        - python
+      cwe:
+        - "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      owasp:
+        - A01:2021 - Broken Access Control
+      references:
+        - https://docs.python.org/3/library/tarfile.html#tarfile-extraction-filter
+        - https://peps.python.org/pep-0706/
+        - https://nvd.nist.gov/vuln/detail/CVE-2007-4559
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+    mode: taint
+    pattern-sources:
+      - pattern: tarfile.open(...)
+      - pattern: tarfile.TarFile(...)
+      - pattern: tarfile.TarFile.gzopen(...)
+      - pattern: tarfile.TarFile.bz2open(...)
+      - pattern: tarfile.TarFile.xzopen(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $TAR.extractall(...)
+              - pattern: $TAR.extract(...)
+          - pattern-not-either:
+              - pattern: $TAR.extractall(..., filter=...)
+              - pattern: $TAR.extract(..., filter=...)
+        focus-metavariable: $TAR
+      - patterns:
+          - pattern-either:
+              - pattern: $TAR.extractall(..., filter="fully_trusted")
+              - pattern: $TAR.extract(..., filter="fully_trusted")
+              - pattern: $TAR.extractall(..., filter=tarfile.fully_trusted_filter)
+              - pattern: $TAR.extract(..., filter=tarfile.fully_trusted_filter)
+        focus-metavariable: $TAR
