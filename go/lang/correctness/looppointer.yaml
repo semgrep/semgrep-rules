@@ -1,12 +1,15 @@
 rules:
   - id: exported_loop_pointer
     message: >-
-      `$VALUE` is a loop pointer that may be exported from the loop. This pointer is
-      shared between loop iterations, so the exported reference will always point to
-      the last loop value, which is likely unintentional. To fix, copy the pointer to
-      a new pointer within the loop.
+      Taking the address of `$VALUE` in a range loop can capture a variable shared
+      across iterations under pre-Go 1.22 loop semantics. Check the Go language
+      version of this file; Go 1.22 and later create a new variable per iteration
+      for range loops that declare variables with `:=`. Under older semantics,
+      copy the loop value to a new local variable inside the loop and take the
+      address of that copy.
     metadata:
       references:
+        - https://go.dev/doc/go1.22#language
         - https://github.com/kyoh86/looppointer
       category: correctness
       technology:
