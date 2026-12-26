@@ -4,6 +4,10 @@ rules:
       - pattern: |
           $X = $Y;
           $X = $Z;
+      # The parser can bind a declaration keyword when matching destructuring.
+      - metavariable-regex:
+          metavariable: $X
+          regex: '^(?!(?:const|let|var)$)'
       - pattern-not: |
           $X = $Y;
           $X = <... $X ...>;

@@ -37,3 +37,10 @@ b = f(1, b);
 // ok:useless-assignment
 c = j;
 c = f(1, g(c));
+
+function separateImports() {
+  // ok: useless-assignment
+  const { foo } = require("foo");
+  const { bar } = require("bar");
+  return [foo, bar];
+}
