@@ -1,0 +1,248 @@
+rules:
+- id: tainted-file-upload-path-traversal
+  languages:
+  - python
+  mode: taint
+  severity: ERROR
+  message: >-
+    Detected an attacker-controlled uploaded filename from `flask.request.files`
+    flowing into a filesystem operation without path sanitization. Because
+    `FileStorage.filename` is client-supplied and may contain directory traversal
+    sequences (such as `../`) or absolute paths, an attacker could overwrite,
+    delete, or read arbitrary files on the server (CWE-22). Sanitize filenames
+    with `werkzeug.utils.secure_filename()`, generate server-side filenames, or
+    resolve the path and verify containment within the intended base directory
+    before accessing the filesystem.
+  metadata:
+    cwe:
+    - "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+    owasp:
+    - A05:2017 - Broken Access Control
+    - A01:2021 - Broken Access Control
+    - A01:2025 - Broken Access Control
+    references:
+    - https://owasp.org/www-community/attacks/Path_Traversal
+    - https://flask.palletsprojects.com/en/stable/patterns/fileuploads/
+    - https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.utils.secure_filename
+    category: security
+    technology:
+    - flask
+    cwe2022-top25: true
+    cwe2021-top25: true
+    subcategory:
+    - vuln
+    likelihood: MEDIUM
+    impact: HIGH
+    confidence: MEDIUM
+  pattern-sources:
+  - pattern-either:
+    - pattern: flask.request.files[...].filename
+    - pattern: flask.request.files.get(...).filename
+    - pattern: flask.request.files.getlist(...)[$IDX].filename
+    - patterns:
+      - pattern-either:
+        - pattern-inside: |
+            $F = flask.request.files.get(...)
+            ...
+        - pattern-inside: |
+            $F = flask.request.files[...]
+            ...
+        - pattern-inside: |
+            $F = flask.request.files.getlist(...)[$IDX]
+            ...
+        - pattern-inside: |
+            if ($F := flask.request.files.get(...)):
+              ...
+        - pattern-inside: |
+            if ($F := flask.request.files[...]):
+              ...
+        - pattern-inside: |
+            if ($F := flask.request.files.getlist(...)[$IDX]):
+              ...
+        - pattern-inside: |
+            for $F in flask.request.files.getlist(...):
+              ...
+        - pattern-inside: |
+            for $F in flask.request.files.values():
+              ...
+        - pattern-inside: |
+            for $K, $F in flask.request.files.items():
+              ...
+        - pattern-inside: |
+            def $FUNC(..., $F: werkzeug.datastructures.FileStorage, ...):
+              ...
+      - pattern: $F.filename
+  pattern-sinks:
+  - pattern-either:
+    - patterns:
+      - pattern-either:
+        - pattern: $F.save($PATH, ...)
+        - pattern: $F.save(..., dst=$PATH, ...)
+        - pattern: open($PATH, ...)
+        - pattern: open(..., file=$PATH, ...)
+        - pattern: io.open($PATH, ...)
+        - pattern: io.open(..., file=$PATH, ...)
+        - pattern: flask.send_file($PATH, ...)
+        - pattern: flask.send_file(..., path_or_file=$PATH, ...)
+      - focus-metavariable: $PATH
+    - pattern: os.makedirs(...)
+    - pattern: os.mkdir(...)
+    - pattern: os.walk(...)
+    - pattern: os.remove(...)
+    - pattern: os.unlink(...)
+    - pattern: os.rmdir(...)
+    - pattern: os.rename(...)
+    - pattern: os.replace(...)
+    - pattern: shutil.move(...)
+    - pattern: shutil.copy(...)
+    - pattern: shutil.copy2(...)
+    - pattern: shutil.copyfile(...)
+    - pattern: shutil.rmtree(...)
+    - patterns:
+      - pattern-either:
+        - pattern: $P.write_bytes(...)
+        - pattern: $P.write_text(...)
+        - pattern: $P.read_bytes(...)
+        - pattern: $P.read_text(...)
+        - pattern: $P.unlink(...)
+        - pattern: $P.rmdir(...)
+        - pattern: $P.open(...)
+        - pattern: $P.mkdir(...)
+      - focus-metavariable: $P
+  pattern-sanitizers:
+  - pattern: werkzeug.utils.secure_filename(...)
+  - pattern: hashlib.$H(...).hexdigest()
+  - patterns:
+    - pattern-either:
+      - pattern-inside: |
+          $P = $EXPR.resolve(...)
+          ...
+      - pattern-inside: |
+          $P = os.path.realpath(...)
+          ...
+      - pattern-inside: |
+          $P = os.path.abspath(...)
+          ...
+    - pattern-either:
+      - pattern-inside: |
+          if not $P.is_relative_to($BASE):
+            ...
+            return ...
+          ...
+      - pattern-inside: |
+          if not $P.is_relative_to($BASE):
+            ...
+            raise ...
+          ...
+      - pattern-inside: |
+          if not $P.is_relative_to($BASE):
+            ...
+            flask.abort(...)
+          ...
+      - pattern-inside: |
+          if os.path.commonpath([..., $P, ...]) != $BASE:
+            ...
+            return ...
+          ...
+      - pattern-inside: |
+          if os.path.commonpath([..., $P, ...]) != $BASE:
+            ...
+            raise ...
+          ...
+      - pattern-inside: |
+          if os.path.commonpath([..., $P, ...]) != $BASE:
+            ...
+            flask.abort(...)
+          ...
+      - patterns:
+        - pattern-either:
+          - pattern-inside: |
+              if not $P.startswith($PREFIX):
+                ...
+                return ...
+              ...
+          - pattern-inside: |
+              if not $P.startswith($PREFIX):
+                ...
+                raise ...
+              ...
+          - pattern-inside: |
+              if not $P.startswith($PREFIX):
+                ...
+                flask.abort(...)
+              ...
+        - metavariable-pattern:
+            metavariable: $PREFIX
+            pattern-either:
+            - pattern: $BASE + os.sep
+            - pattern: os.path.join($BASE, "")
+      - patterns:
+        - pattern-inside: |
+            if $P.is_relative_to($BASE):
+              ...
+              $S
+              ...
+        - focus-metavariable: $S
+      - patterns:
+        - pattern-inside: |
+            if os.path.commonpath([..., $P, ...]) == $BASE:
+              ...
+              $S
+              ...
+        - focus-metavariable: $S
+      - patterns:
+        - pattern-inside: |
+            if $P.startswith($PREFIX):
+              ...
+              $S
+              ...
+        - metavariable-pattern:
+            metavariable: $PREFIX
+            pattern-either:
+            - pattern: $BASE + os.sep
+            - pattern: os.path.join($BASE, "")
+        - focus-metavariable: $S
+    - pattern-not-inside: |
+        if not $P.is_relative_to($BASE):
+          ...
+    - pattern-not-inside: |
+        if os.path.commonpath([..., $P, ...]) != $BASE:
+          ...
+    - pattern-not-inside: |
+        if not $P.startswith(...):
+          ...
+    - pattern-not-inside: |
+        if not $P.is_relative_to($BASE):
+          ...
+          if ...:
+            ...
+        ...
+    - pattern-not-inside: |
+        if os.path.commonpath([..., $P, ...]) != $BASE:
+          ...
+          if ...:
+            ...
+        ...
+    - pattern-not-inside: |
+        if not $P.startswith(...):
+          ...
+          if ...:
+            ...
+        ...
+    - pattern-not-inside: |
+        $P = $EXPR.resolve(...)
+        ...
+        $P = ...
+        ...
+    - pattern-not-inside: |
+        $P = os.path.realpath(...)
+        ...
+        $P = ...
+        ...
+    - pattern-not-inside: |
+        $P = os.path.abspath(...)
+        ...
+        $P = ...
+        ...
+    - pattern-not-inside: $P = ...
+    - pattern: $P
