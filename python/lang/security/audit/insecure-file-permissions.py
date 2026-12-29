@@ -39,10 +39,21 @@ os.fchmod(f, 0o654)
 os.fchmod(f, 0o100775)
 
 
-# ok:insecure-file-permissions
+# 423 == 0o647 and 0x1a1 == 0o641
+# ruleid:insecure-file-permissions
 os.fchmod(f, 423)
-# ok:insecure-file-permissions
+# ruleid:insecure-file-permissions
 os.fchmod(f, 0x1a1)
+
+# Write or execute for group or others, below 0o650
+# ruleid:insecure-file-permissions
+os.chmod("file", 0o711)
+# ruleid:insecure-file-permissions
+os.chmod("file", 0o620)
+# ruleid:insecure-file-permissions
+os.chmod("file", 0o602)
+# ruleid:insecure-file-permissions
+os.chmod("file", 0o100602)
 
 import stat
 # ruleid:insecure-file-permissions
@@ -76,3 +87,13 @@ os.chmod("file", 0o444)
 os.chmod("file", stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
 # ok:insecure-file-permissions
 os.chmod("file", stat.S_IRWXU)
+
+# Owner-only modes
+# ok:insecure-file-permissions
+os.chmod("file", 0o600)
+# ok:insecure-file-permissions
+os.chmod("file", 0o700)
+# ok:insecure-file-permissions
+os.chmod("file", 0o100700)
+# ok:insecure-file-permissions
+os.chmod("file", 0o100644)
