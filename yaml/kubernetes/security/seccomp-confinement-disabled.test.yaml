@@ -17,3 +17,52 @@ spec:
       image: redis
       securityContext:
         seccompProfile: unconfined
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  generateName: test-
+spec:
+  containers:
+    # ok: seccomp-confinement-disabled
+    - name: default
+      image: nginx
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+    - name: unconfined
+      image: nginx
+      securityContext:
+        # ruleid: seccomp-confinement-disabled
+        seccompProfile:
+          type: Unconfined
+    # ok: seccomp-confinement-disabled
+    - name: custom
+      image: nginx
+      securityContext:
+        seccompProfile:
+          type: Localhost
+          localhostProfile: profiles/audit.json
+---
+apiVersion: v1
+kind: Pod
+spec:
+  securityContext:
+    # ruleid: seccomp-confinement-disabled
+    seccompProfile:
+      type: Unconfined
+  containers:
+    - name: app
+      image: nginx
+---
+apiVersion: v1
+kind: Pod
+spec:
+  # ok: seccomp-confinement-disabled
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: nginx
