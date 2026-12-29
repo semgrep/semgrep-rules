@@ -52,6 +52,51 @@ namespace InsecureDeserialization
         });
       }
 
+      public void SafeCustomBinder(){
+        var serializer = new JsonSerializer
+        {
+            //ok: insecure-newtonsoft-deserialization
+            TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = new KnownTypesBinder(),
+        };
+      }
+
+      public void SafeLegacyBinderFirst(){
+        JsonSerializerSettings settings = new()
+        {
+            Binder = new KnownTypesBinder(),
+            //ok: insecure-newtonsoft-deserialization
+            TypeNameHandling = TypeNameHandling.Auto
+        };
+      }
+
+      public void NullBinder(){
+        var settings = new JsonSerializerSettings
+        {
+            //ruleid: insecure-newtonsoft-deserialization
+            TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = null
+        };
+      }
+
+      public void DefaultBinder(){
+        var settings = new JsonSerializerSettings
+        {
+            //ruleid: insecure-newtonsoft-deserialization
+            TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = new DefaultSerializationBinder()
+        };
+      }
+
+      public void BinderOnOuterObject(){
+        var wrapper = new Wrapper
+        {
+            SerializationBinder = new KnownTypesBinder(),
+            //ruleid: insecure-newtonsoft-deserialization
+            Settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto }
+        };
+      }
+
       public void SafeDefaults(){
         //ok: insecure-newtonsoft-deserialization
         Bar newBar = JsonConvert.DeserializeObject<Bar>(someJson);

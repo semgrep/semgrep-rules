@@ -18,6 +18,21 @@ rules:
   - metavariable-regex:
       metavariable: $TYPEHANDLER
       regex: (All|Auto|Objects|Arrays)
+  # a custom binder in the same initializer restricts the types
+  - pattern-not-inside:
+      patterns:
+      - pattern-either:
+        - pattern: new $T { ..., TypeNameHandling = TypeNameHandling.$TYPEHANDLER, ..., $PROP = $BINDER, ... }
+        - pattern: new $T { ..., $PROP = $BINDER, ..., TypeNameHandling = TypeNameHandling.$TYPEHANDLER, ... }
+        - pattern: new() { ..., TypeNameHandling = TypeNameHandling.$TYPEHANDLER, ..., $PROP = $BINDER, ... }
+        - pattern: new() { ..., $PROP = $BINDER, ..., TypeNameHandling = TypeNameHandling.$TYPEHANDLER, ... }
+      - metavariable-regex:
+          metavariable: $PROP
+          regex: ^(Serialization)?Binder$
+      # null, default and DefaultSerializationBinder do not restrict the types
+      - metavariable-regex:
+          metavariable: $BINDER
+          regex: ^(?!(null|default)\b|new (\w+\.)*DefaultSerializationBinder\b)
   message: TypeNameHandling $TYPEHANDLER is unsafe and can lead to arbitrary code execution in the context
     of the process. Use a custom SerializationBinder whenever using a setting other than TypeNameHandling.None.
   languages:
