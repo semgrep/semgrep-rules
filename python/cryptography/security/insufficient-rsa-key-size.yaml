@@ -7,13 +7,13 @@ rules:
     - pattern: cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key($EXP, $SIZE, ...)
   - metavariable-comparison:
       metavariable: $SIZE
-      comparison: $SIZE < 2048
+      comparison: $SIZE < 3072
   - focus-metavariable: $SIZE
-  fix : |
-      2048
+  fix: '3072'
   message: >-
-    Detected an insufficient key size for RSA. NIST recommends
-    a key size of 2048 or higher.
+    RSA keys should be at least 3072 bits; 2048-bit keys are only acceptable for legacy
+    support. Plan a migration to post-quantum algorithms such as ML-KEM (key establishment)
+    or ML-DSA (signatures).
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'

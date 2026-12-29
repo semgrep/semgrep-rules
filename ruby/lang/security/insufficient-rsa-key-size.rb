@@ -1,14 +1,16 @@
 class Test
     $key = 512
-    $pass1 = 2048
+    $pass1 = 3072
 
     def initialize(key = nil, iv = nil)
         @key2 = 512
-        @pass2 = 2048
+        @pass2 = 4096
         # ruleid: insufficient-rsa-key-size
         OpenSSL::PKey::RSA.new(@key2)
         # ruleid: insufficient-rsa-key-size
         OpenSSL::PKey::RSA.new 512
+        # ruleid: insufficient-rsa-key-size
+        OpenSSL::PKey::RSA.generate(2048)
         bad
         bad1
         ok
@@ -31,6 +33,6 @@ class Test
         # ok: insufficient-rsa-key-size
         key = OpenSSL::PKey::RSA.new(@pass2)
         # ok: insufficient-rsa-key-size
-        key = OpenSSL::PKey::RSA.new(2048)
+        key = OpenSSL::PKey::RSA.new(3072)
     end
 end

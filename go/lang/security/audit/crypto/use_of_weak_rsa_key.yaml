@@ -1,6 +1,9 @@
 rules:
 - id: use-of-weak-rsa-key
-  message: RSA keys should be at least 2048 bits
+  message: >-
+    RSA keys should be at least 3072 bits; 2048-bit keys are only acceptable for legacy
+    support. Plan a migration to post-quantum algorithms such as ML-KEM (key establishment)
+    or ML-DSA (signatures).
   languages: [go]
   severity: WARNING
   metadata:
@@ -29,8 +32,7 @@ rules:
         rsa.GenerateMultiPrimeKey(..., $BITS)
   - metavariable-comparison:
       metavariable: $BITS
-      comparison: $BITS < 2048
+      comparison: $BITS < 3072
   - focus-metavariable:
       - $BITS
-  fix: |
-    2048
+  fix: '3072'

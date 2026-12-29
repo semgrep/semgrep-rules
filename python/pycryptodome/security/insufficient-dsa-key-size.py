@@ -3,16 +3,17 @@
 import os
 from Crypto.PublicKey import DSA as pycrypto_dsa
 from Cryptodome.PublicKey import DSA as pycryptodomex_dsa
+from Crypto.PublicKey import ECC
 
-# ok:insufficient-dsa-key-size
+# ruleid:insufficient-dsa-key-size
 pycrypto_dsa.generate(bits=2048)
-# ok:insufficient-dsa-key-size
+# ruleid:insufficient-dsa-key-size
 pycryptodomex_dsa.generate(bits=2048)
 
-# ok:insufficient-dsa-key-size
-pycrypto_dsa.generate(4096)
-# ok:insufficient-dsa-key-size
-pycryptodomex_dsa.generate(4096)
+# ruleid:insufficient-dsa-key-size
+pycrypto_dsa.generate(3072)
+# ruleid:insufficient-dsa-key-size
+pycryptodomex_dsa.generate(3072)
 
 # ruleid:insufficient-dsa-key-size
 pycrypto_dsa.generate(bits=1024)
@@ -24,5 +25,10 @@ pycrypto_dsa.generate(512)
 # ruleid:insufficient-dsa-key-size
 pycryptodomex_dsa.generate(512)
 
+# ruleid:insufficient-dsa-key-size
 pycrypto_dsa.generate(os.getenv("KEY_SIZE"))
+# ruleid:insufficient-dsa-key-size
 pycryptodomex_dsa.generate(os.getenv("KEY_SIZE"))
+
+# ok:insufficient-dsa-key-size
+ECC.generate(curve="P-384")

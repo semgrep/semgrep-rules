@@ -6,11 +6,22 @@ on:
     branches: [develop, release]
   pull_request:
     branches: [develop, release]
+permissions:
+  contents: read
+
 jobs:
   trigger:
     # do not run automatically if rule is posted from the playground (can still be started manually)
     # PRs posted by first time contributors already need approval as well
-    if: github.actor != 'semgrep-dev-pr-bot'
+    # SECURITY: never run with ARGO_WORKFLOWS_TOKEN for PRs opened by the
+    # playground bot (attacker-controllable content), or for events created
+    # with the workflow GITHUB_TOKEN. Note bot actors carry a "[bot]" suffix.
+    if: >-
+      github.actor != 'semgrep-dev-pr-bot[bot]' &&
+      github.triggering_actor != 'semgrep-dev-pr-bot[bot]' &&
+      github.actor != 'github-actions[bot]' &&
+      github.triggering_actor != 'github-actions[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.user.login != 'semgrep-dev-pr-bot[bot]')
     runs-on: ubuntu-22.04
     steps:
       - id: trigger-run
@@ -19,6 +30,9 @@ jobs:
           RULES_REPO: ${{ github.event.repository.name }}
           COMP_BRANCH: ${{ github.head_ref }}
           BASE_BRANCH: ${{  github.event.pull_request.base.ref }}
+          ARGO_TOKEN: ${{ secrets.ARGO_WORKFLOWS_TOKEN }}
         run: |
-          curl -X POST https://argoworkflows-dev2.corp.semgrep.dev/api/v1/events/security-research/pro-perf-scan-test -H "Authorization: ${{ secrets.ARGO_WORKFLOWS_TOKEN }}" -d "{\"base_branch\": \"$BASE_BRANCH\", \"comparison_branch\": \"$COMP_BRANCH\", \"rules_repository\": \"$RULES_REPO\"}"
-
+          jq -n --arg base "$BASE_BRANCH" --arg comp "$COMP_BRANCH" --arg repo "$RULES_REPO" \
+            '{base_branch: $base, comparison_branch: $comp, rules_repository: $repo}' \
+          | curl -sS -X POST https://argoworkflows-dev2.corp.semgrep.dev/api/v1/events/security-research/pro-perf-scan-test \
+              -H "Authorization: ${ARGO_TOKEN}" -H 'Content-Type: application/json' --data-binary @-

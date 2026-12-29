@@ -1,19 +1,12 @@
 rules:
 - id: insufficient-dsa-key-size
-  patterns:
-  - pattern-either:
-    - pattern: cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key(..., key_size=$SIZE,
-        ...)
-    - pattern: cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key($SIZE, ...)
-  - metavariable-comparison:
-      metavariable: $SIZE
-      comparison: $SIZE < 2048
-  - focus-metavariable: $SIZE
-  fix: |
-      2048
+  # DSA is flagged at any key size: it is not approved in CNSA 1.0 or 2.0 and
+  # was removed from FIPS 186-5. There is no drop-in replacement, so no autofix.
+  pattern: cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key(...)
   message: >-
-    Detected an insufficient key size for DSA. NIST recommends
-    a key size of 2048 or higher.
+    Detected generation of a DSA key. DSA is deprecated and should not be used at any
+    key size. Use ML-DSA for signatures. If a classical algorithm is required as an
+    interim measure, use ECDSA with P-384 or RSA with a key size of 3072 or higher.
   metadata:
     cwe:
     - 'CWE-326: Inadequate Encryption Strength'
