@@ -7,13 +7,13 @@ rules:
       Use `sys.exit` over the python shell `exit` built-in. `exit` is a helper for the interactive shell and may not
       be available on all Python implementations. 
     patterns:
-      - pattern: exit($X)
-      - pattern-not: sys.exit($X)
+      - pattern: exit($...ARGS)
+      - pattern-not: sys.exit($...ARGS)
     severity: WARNING
-    fix: sys.exit($X)
+    fix: sys.exit($...ARGS)
     metadata:
       category: correctness
       technology:
         - python
       references:
-        - https://stackoverflow.com/questions/6501121/difference-between-exit-and-sys-exit-in-python
+        - https://docs.python.org/3/library/constants.html#constants-added-by-the-site-module

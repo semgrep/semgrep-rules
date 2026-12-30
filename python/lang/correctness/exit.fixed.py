@@ -8,6 +8,12 @@ if True:
     # ruleid: use-sys-exit
     sys.exit(3)
 
+    # ruleid: use-sys-exit
+    sys.exit()
+
+    # ok: use-sys-exit
+    sys.exit()
+
 def check_db(user):
     if user is None:
         # ruleid: use-sys-exit
