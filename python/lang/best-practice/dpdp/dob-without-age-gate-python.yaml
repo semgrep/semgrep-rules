@@ -1,0 +1,61 @@
+rules:
+  - id: dob-without-age-gate-python
+    message: >-
+      A date of birth is read from request input, and no age check was found
+      in the same function. If any users may be under 18, S.9 of India's
+      Digital Personal Data Protection Act, 2023 requires verifiable parental
+      consent before processing a child's data (Rule 10 of the DPDP Rules,
+      2025). This is a signal to check, not a defect: add the age gate, or
+      confirm the service is not offered to children.
+    severity: INFO
+    languages: [python]
+    metadata:
+      category: best-practice
+      confidence: LOW
+      technology: [python]
+      references:
+        - https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
+        - https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf
+        - https://github.com/statecheck-security/dpdp-scan
+      dpdpa: ["S.9", "Rule 10"]
+    patterns:
+      - pattern-either:
+          - pattern: $REQ.$SRC[$KEY]
+          - pattern: $REQ.$SRC.get($KEY, ...)
+          - pattern: $REQ.$SRC.getlist($KEY, ...)
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(data|json|form|POST|GET|args|params|query|body|values|cleaned_data|validated_data)$
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)^["'](dob|date_?of_?birth|birth_?date|birthday)["']$
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+            if $AGE < 18:
+              ...
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+            if $AGE >= 18:
+              ...
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+            $VERIFY(..., age=..., ...)
+            ...
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+            is_minor(...)
+            ...
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+            verify_age(...)
+            ...
+      - pattern-not-inside: |
+          def $F(...):
+            ...
+            parental_consent(...)
+            ...
