@@ -1,12 +1,11 @@
 rules:
 - id: copy-from-own-alias
   severity: ERROR
-  languages: [generic]
+  languages: [regex]
   message: >-
-    COPY instructions cannot copy from its own alias. The '$REF' alias is used before
-    switching
-    to a new image. If you meant to switch to a new image, include
-    a new 'FROM' statement. Otherwise, remove the '--from=$REF' from the COPY statement.
+    COPY cannot use the current build stage ('$REF') as its source. Use an
+    earlier stage as the source, or omit '--from=$REF' to copy from the
+    build context.
   metadata:
     source-rule-url: https://github.com/hadolint/hadolint/wiki/DL3023
     references:
@@ -18,16 +17,7 @@ rules:
     include:
     - '*dockerfile*'
     - '*Dockerfile*'
-  pattern-either:
-  - pattern: |
-      FROM $IMAGE:$TAG as $REF
-      ...
-      COPY --from=$REF
-      ...
-      FROM
-  - pattern: |
-      FROM $IMAGE:$TAG AS $REF
-      ...
-      COPY --from=$REF
-      ...
-      FROM
+  pattern-regex: |-
+    (?imx)^[ \t]*FROM[ \t]+(?:--platform=\S+[ \t]+)?\S+[ \t]+AS[ \t]+(?P<REF>[a-z0-9_.-]+)[ \t]*\r?\n
+    (?:(?![ \t]*FROM[ \t])[^\r\n]*\r?\n)*?
+    [ \t]*COPY[ \t]+--from=(?P=REF)(?=[ \t]|$)
