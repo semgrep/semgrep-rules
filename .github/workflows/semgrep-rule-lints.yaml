@@ -5,12 +5,17 @@ on:
   push:
     branches: [develop]
 
+permissions:
+  contents: read
+
 jobs:
   semgrep:
     runs-on: ubuntu-22.04
     name: semgrep-rule-lints
     steps:
       - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.10'
@@ -55,27 +60,51 @@ jobs:
     steps:
       - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.10'
       - name: install semgrep
         run: pip3 install semgrep
+      # SECURITY: file names come from the PR (including PRs opened by the
+      # playground bot from attacker-chosen rule IDs). Never interpolate them
+      # with GitHub expression syntax into a script; keep them NUL-delimited
+      # in a file instead.
+      - name: Reject unsafe file names
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          bad=$(git diff --name-only "origin/${BASE_REF}" "${HEAD_SHA}" | LC_ALL=C grep -vE '^[A-Za-z0-9._/+-]+$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::PR adds file names with disallowed characters (allowed: A-Z a-z 0-9 . _ / + -)"
+            printf '%s\n' "$bad" | LC_ALL=C tr -c '[:alnum:]._/+\n-' '?'
+            exit 1
+          fi
       - name: Get changed files
-        id: changed-files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
-          echo "CHANGED_FILES=$(git diff --name-only --diff-filter=ACMRT origin/${{ github.base_ref }} ${{ github.sha }} | grep -E "\.ya?ml$" | grep -v "\.test\.ya?ml$" | grep -v "^contrib/" | grep -v "^stats/" | grep -v "^yaml/semgrep/" | tr '\n' ' ')" >> $GITHUB_ENV
+          git diff -z --name-only --diff-filter=ACMRT "origin/${BASE_REF}" "${HEAD_SHA}" \
+            | grep -zE '\.ya?ml$' \
+            | grep -zvE '\.test\.ya?ml$|^(contrib|stats|yaml/semgrep)/' \
+            > "$RUNNER_TEMP/changed-files" || true
       - name: Run strict lints on changed files only
-        if: env.CHANGED_FILES != ''
         run: |
-          echo "Running stricter lints on changed files: ${{ env.CHANGED_FILES }}"
+          if [ ! -s "$RUNNER_TEMP/changed-files" ]; then
+            echo "No changed rule files."
+            exit 0
+          fi
+          echo "Running stricter lints on changed files:"
+          tr '\0' '\n' < "$RUNNER_TEMP/changed-files"
           # Add stricter lints here that are hard to enforce on existing rules
-          semgrep \
+          xargs -0 -a "$RUNNER_TEMP/changed-files" semgrep \
             --error \
             --config yaml/semgrep/metadata-cwe-prohibited-or-discouraged.yaml \
             --exclude .github/ \
-            --exclude *.test.yaml \
+            --exclude '*.test.yaml' \
             --exclude contrib/ \
             --exclude stats/ \
-            --exclude yaml/semgrep/ \
-            ${{ env.CHANGED_FILES }}
+            --exclude yaml/semgrep/

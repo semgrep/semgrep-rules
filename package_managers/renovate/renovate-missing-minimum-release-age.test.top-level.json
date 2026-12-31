@@ -1,0 +1,15 @@
+{
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    // ok: renovate-missing-minimum-release-age
+    {
+      "matchDepTypes": ["devDependencies"],
+      "groupName": "Development dependencies"
+    },
+    {
+      "matchPackageNames": ["example-lib"],
+      // ruleid: renovate-missing-minimum-release-age
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}

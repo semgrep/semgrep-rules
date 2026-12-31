@@ -11,6 +11,9 @@ on:
     branches:
     - develop
     - release
+permissions:
+  contents: read
+
 jobs:
   test-develop:
     name: rules-test-develop
@@ -21,6 +24,7 @@ jobs:
     steps:
     - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
       with:
+        persist-credentials: false
         path: semgrep-rules
     # alt: call 'make validate' but would require 'make' in the docker image
     # alt: export SEMGREP="docker run --rm -w ... semgrep"

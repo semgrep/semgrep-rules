@@ -1,55 +1,60 @@
 ---
 rules:
   - id: renovate-missing-minimum-release-age
-    pattern-either:
-      # Branch 1: Missing entirely
-      - patterns:
-          - pattern-inside: |
-              "packageRules": [
-                ...
-              ]
-          - pattern-either:
-              - pattern: |
-                  { ..., "matchPackageNames": [...], ... }
-              - pattern: |
-                  { ..., "matchPackagePatterns": [...], ... }
-              - pattern: |
-                  { ..., "matchDepTypes": [...], ... }
-          - pattern-not: |
-              {
-                ...,
-                "minimumReleaseAge": $AGE,
-                ...
-              }
-          - pattern-not: |
-              {
-                ...,
-                "minimumReleaseAge": false,
-                ...
-              }
-      # Branch 2: Present but too low
-      - patterns:
-          - pattern-inside: |
-              "packageRules": [
-                ...
-              ]
-          - pattern-regex: '"minimumReleaseAge":\s*"(?P<AGE>\d+) days?"'
-          - metavariable-comparison:
-              metavariable: $AGE
-              comparison: int($AGE) < 7
-          - focus-metavariable: $AGE
-      # Branch 3: Invalid format (not matching "N days")
-      - patterns:
-          - pattern-inside: |
-              "packageRules": [
-                ...
-              ]
-          - pattern: |
-              "minimumReleaseAge": "$AGE"
-          - metavariable-regex:
-              metavariable: $AGE
+    match:
+      any:
+        # A package rule without its own age can inherit a valid default.
+        - all:
+            - inside: '"packageRules": [...]'
+            - any:
+                - '{ ..., "matchPackageNames": [...], ... }'
+                - '{ ..., "matchPackagePatterns": [...], ... }'
+                - '{ ..., "matchDepTypes": [...], ... }'
+            - not: '{ ..., "minimumReleaseAge": $AGE, ... }'
+            - not:
+                inside:
+                  any:
+                    - pattern: '{ ..., "minimumReleaseAge": "$DEFAULT_AGE", "packageRules": [...], ... }'
+                      where:
+                        - metavariable: $DEFAULT_AGE
+                          regex: '^0*(?:[7-9]|[1-9][0-9]+) days?\z'
+                    - pattern: '"packageRules": [..., $DEFAULT, ...]'
+                      where:
+                        - metavariable: $DEFAULT
+                          all:
+                            - '{ ..., "minimumReleaseAge": "$DEFAULT_AGE", ... }'
+                            - any:
+                                - all:
+                                    - '{ ... }'
+                                    - not:
+                                        pattern: '{ ..., "$MATCHER": ..., ... }'
+                                        where:
+                                          - metavariable: $MATCHER
+                                            regex: '^match'
+                                - all:
+                                    - '{ ..., "matchPackageNames": ["*"], ... }'
+                                    - not:
+                                        pattern: '{ ..., "$MATCHER": ..., ... }'
+                                        where:
+                                          - metavariable: $MATCHER
+                                            regex: '^match(?!PackageNames\z)'
+                          where:
+                            - metavariable: $DEFAULT_AGE
+                              regex: '^0*(?:[7-9]|[1-9][0-9]+) days?\z'
+        # Explicit ages below seven days or with an invalid format.
+        - all:
+            - inside: '"packageRules": [...]'
+            - regex: '"minimumReleaseAge":\s*"(?P<AGE>\d+) days?"'
+          where:
+            - comparison: int($AGE) < 7
+            - focus: $AGE
+        - all:
+            - inside: '"packageRules": [...]'
+            - '"minimumReleaseAge": "$AGE"'
+          where:
+            - metavariable: $AGE
               regex: '^(?!\d+ days?$)'
-          - focus-metavariable: $AGE
+            - focus: $AGE
     message: >-
       This Renovate configuration does not set a minimum release age.
       Newly published packages can be malicious or unstable.
