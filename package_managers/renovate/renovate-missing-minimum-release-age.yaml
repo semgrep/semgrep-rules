@@ -17,7 +17,7 @@ rules:
                     - pattern: '{ ..., "minimumReleaseAge": "$DEFAULT_AGE", "packageRules": [...], ... }'
                       where:
                         - metavariable: $DEFAULT_AGE
-                          regex: '^0*(?:[7-9]|[1-9][0-9]+) days?\z'
+                          regex: '^(?:0*(?:[7-9]|[1-9][0-9]+) *(?:d|days?)|0*[1-9][0-9]* *(?:w|weeks?|months?|y|years?))\z'
                     - pattern: '"packageRules": [..., $DEFAULT, ...]'
                       where:
                         - metavariable: $DEFAULT
@@ -40,28 +40,28 @@ rules:
                                             regex: '^match(?!PackageNames\z)'
                           where:
                             - metavariable: $DEFAULT_AGE
-                              regex: '^0*(?:[7-9]|[1-9][0-9]+) days?\z'
-        # Explicit ages below seven days or with an invalid format.
-        - all:
-            - inside: '"packageRules": [...]'
-            - regex: '"minimumReleaseAge":\s*"(?P<AGE>\d+) days?"'
-          where:
-            - comparison: int($AGE) < 7
-            - focus: $AGE
+                              regex: '^(?:0*(?:[7-9]|[1-9][0-9]+) *(?:d|days?)|0*[1-9][0-9]* *(?:w|weeks?|months?|y|years?))\z'
+        # Explicit ages below seven days or in an unknown format. null and
+        # "0 days" are deliberate exceptions.
         - all:
             - inside: '"packageRules": [...]'
             - '"minimumReleaseAge": "$AGE"'
           where:
             - metavariable: $AGE
-              regex: '^(?!\d+ days?$)'
+              regex: '^(?!(?:0+ *(?:d|days?)|0*(?:[7-9]|[1-9][0-9]+) *(?:d|days?)|0*[1-9][0-9]* *(?:w|weeks?|months?|y|years?))\z)'
             - focus: $AGE
+        # Earlier advice. Renovate rejects it as a configuration error.
+        - all:
+            - inside: '"packageRules": [...]'
+            - '"minimumReleaseAge": false'
     message: >-
-      This Renovate configuration does not set a minimum release age.
+      This Renovate configuration does not set a valid minimum release age
+      of at least seven days.
       Newly published packages can be malicious or unstable.
-      Add `"minimumReleaseAge": "7 days"` within a `packageRules`
-      entry to wait 7 days before proposing updates to newly
-      published package versions.
-      Set `"minimumReleaseAge": false` to set an exception for minimal release age for the package rule.
+      Set `"minimumReleaseAge": "7 days"` at the top level, or correct the
+      value in this `packageRules` entry, to wait 7 days before proposing
+      updates to newly published package versions.
+      Set `"minimumReleaseAge": null` to make an exception for a package rule.
       Added in: v42
     languages:
       - json
