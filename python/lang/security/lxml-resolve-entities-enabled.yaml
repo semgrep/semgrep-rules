@@ -1,0 +1,35 @@
+rules:
+- id: lxml-resolve-entities-enabled
+  metadata:
+    cwe:
+    - 'CWE-611: Improper Restriction of XML External Entity Reference'
+    owasp:
+    - A04:2017 - XML External Entities (XXE)
+    - A05:2021 - Security Misconfiguration
+    - A02:2025 - Security Misconfiguration
+    references:
+    - https://lxml.de/FAQ.html
+    - https://lxml.de/5.0/changes-5.0.0.html
+    - https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+    category: security
+    technology:
+    - lxml
+    cwe2022-top25: true
+    cwe2021-top25: true
+    subcategory:
+    - vuln
+    likelihood: MEDIUM
+    impact: HIGH
+    confidence: HIGH
+  message: >-
+    Creating an lxml parser with `resolve_entities=True` enables external entity expansion, which lets an attacker controlling the XML read local files or reach internal services (XXE). Pass `resolve_entities=False` and set `no_network=True` and `load_dtd=False` instead.
+  languages: [python]
+  severity: WARNING
+  patterns:
+  - pattern-either:
+    - pattern: lxml.etree.$PARSER(..., resolve_entities=True, ...)
+    - pattern: etree.$PARSER(..., resolve_entities=True, ...)
+  - metavariable-regex:
+      metavariable: $PARSER
+      regex: ^(XMLParser|XMLPullParser|ETCompatXMLParser)$
+  - focus-metavariable: $PARSER
