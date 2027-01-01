@@ -14,6 +14,15 @@ rules:
             - not:
                 inside:
                   any:
+                    # A preset outside this file may set the age, and its content is
+                    # not visible here. Built-in presets ("config:recommended",
+                    # ":name") never set seven days for all packages.
+                    - all:
+                        - pattern: '{ ..., "extends": [..., "$PRESET", ...], "packageRules": [...], ... }'
+                          where:
+                            - metavariable: $PRESET
+                              regex: '^(?!(?:[a-z]+>)?[A-Za-z]*:(?!//))'
+                        - not: '{ ..., "minimumReleaseAge": $OWN_AGE, "packageRules": [...], ... }'
                     - pattern: '{ ..., "minimumReleaseAge": "$DEFAULT_AGE", "packageRules": [...], ... }'
                       where:
                         - metavariable: $DEFAULT_AGE
