@@ -42,4 +42,4 @@ def ok_default():
 
 def ok_other_callable():
     # ok: lxml-resolve-entities-enabled
-    return etree.parse("trusted.xml", etree.HTMLParser())
+    return etree.parse("trusted.xml", etree.HTMLParser(resolve_entities=True))
