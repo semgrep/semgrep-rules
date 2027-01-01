@@ -22,8 +22,9 @@ rules:
     confidence: MEDIUM
   message: >-
     These permissions `$BITS` are widely permissive and grant access
-    to more people than may be necessary. A good default is `0o644` which
-    gives read and write access to yourself and read access to everyone else.
+    to more people than may be necessary. Avoid giving group or others write
+    or execute permission. Use `0o644` for normal files, or `0o600`/`0o700`
+    for private files and folders.
   patterns:
   - pattern-inside: os.$METHOD(...)
   - metavariable-pattern:
@@ -38,12 +39,12 @@ rules:
       - pattern: os.$METHOD($FILE, $BITS, ...)
       - metavariable-comparison:
           metavariable: $BITS
-          comparison: $BITS >= 0o650 and $BITS < 0o100000
+          comparison: $BITS < 0o100000 and $BITS & 0o033 != 0
     - patterns:
       - pattern: os.$METHOD($FILE, $BITS)
       - metavariable-comparison:
           metavariable: $BITS
-          comparison: $BITS >= 0o100650
+          comparison: $BITS >= 0o100000 and $BITS & 0o033 != 0
     - patterns:
       - pattern: os.$METHOD($FILE, $BITS, ...)
       - metavariable-pattern:
