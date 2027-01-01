@@ -1,0 +1,15 @@
+{
+  "extends": [
+    "config:best-practices",
+    "npm>config:recommended",
+    "security:minimumReleaseAgeNpm",
+    ":assignee(@example-org/team)"
+  ],
+  "packageRules": [
+    // ruleid: renovate-missing-minimum-release-age
+    {
+      "matchPackageNames": ["example-lib"],
+      "groupName": "Example dependencies"
+    }
+  ]
+}

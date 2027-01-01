@@ -1,0 +1,15 @@
+{
+  "extends": ["config:recommended", "local>example-org/renovate-config"],
+  "packageRules": [
+    // ok: renovate-missing-minimum-release-age
+    {
+      "matchPackageNames": ["example-lib"],
+      "groupName": "Example dependencies"
+    },
+    {
+      "matchPackageNames": ["example-lib"],
+      // ruleid: renovate-missing-minimum-release-age
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}
