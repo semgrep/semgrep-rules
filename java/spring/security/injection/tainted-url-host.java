@@ -84,3 +84,41 @@ public class User03Controller {
 
 }
 
+// Static-only Spring builder cases.
+class SyntheticSpringHostCases {
+    Object builderHost(@RequestParam String host) {
+        org.springframework.web.util.UriComponentsBuilder builder =
+            org.springframework.web.util.UriComponentsBuilder.newInstance();
+        String alias = host;
+        // ruleid: tainted-url-host
+        return builder.host(alias);
+    }
+    Object builderFactory(@RequestParam String host) {
+        // ruleid: tainted-url-host
+        return org.springframework.web.util.UriComponentsBuilder.newInstance().host(host);
+    }
+    Object builderChain(@RequestParam String host) {
+        // ruleid: tainted-url-host
+        return org.springframework.web.util.UriComponentsBuilder.newInstance().scheme("https").host(host).build();
+    }
+    Object builderPath(@RequestParam String path) {
+        // ok: tainted-url-host
+        return org.springframework.web.util.UriComponentsBuilder.newInstance().host("example.invalid").path(path);
+    }
+    Object builderQuery(@RequestParam String value) {
+        // ok: tainted-url-host
+        return org.springframework.web.util.UriComponentsBuilder.newInstance().host("example.invalid").queryParam("value", value);
+    }
+    Object fixedHostAfterAssignment(@RequestParam String input) {
+        input = "example.invalid";
+        // ok: tainted-url-host
+        return org.springframework.web.util.UriComponentsBuilder.newInstance().host(input);
+    }
+    Object unrelatedBuilder(@RequestParam String label, OtherBuilder other) {
+        // ok: tainted-url-host
+        return other.host(label);
+    }
+}
+class OtherBuilder {
+    Object host(String label) { return null; }
+}

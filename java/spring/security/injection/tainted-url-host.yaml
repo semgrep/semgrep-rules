@@ -83,3 +83,9 @@ rules:
       - metavariable-regex:
           metavariable: $URLSTR
           regex: http(s?)://%(v|s|q).*
+  - patterns:
+    - pattern-either:
+      - pattern: (org.springframework.web.util.UriComponentsBuilder $BUILDER).host($HOST)
+      - pattern: org.springframework.web.util.UriComponentsBuilder.$FACTORY(...).host($HOST)
+      - pattern: org.springframework.web.util.UriComponentsBuilder.$FACTORY(...). ... .host($HOST)
+    - focus-metavariable: $HOST
